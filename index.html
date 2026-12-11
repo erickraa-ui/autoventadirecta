@@ -152,6 +152,14 @@ section.band{padding:54px 0}
 .row .ph{border-radius:9px;aspect-ratio:4/3}
 .row .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .st{font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--soft)}
+.badge{display:inline-block;min-width:20px;padding:1px 6px;margin-left:4px;border-radius:999px;background:var(--red,#d7261e);color:#fff;font-size:12px;text-align:center}
+.st.o-nueva{background:#e3ecff;color:#17408f}.st.o-tomada{background:#fff1d6;color:#6b4300}.st.o-comprado{background:#dff3e7;color:#0f5c33}.st.o-descartada{background:#eee;color:#555}
+.row.oferta{align-items:start}
+.ocontact{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.oedit{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.oedit select{width:auto}.oedit input{flex:1;min-width:200px}
+.ophotos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ophotos img{width:110px;height:80px;object-fit:cover;border-radius:8px}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.btn.wa{background:#1f9d55;color:#fff}
 .st.publicado{background:#dff3e7;color:#0f5c33}.st.pausado{background:#fff1d6;color:#6b4300}.st.vendido{background:#fde2e0;color:#8f1a12}
 @media(max-width:700px){.row{grid-template-columns:96px minmax(0,1fr)}.row .acts{grid-column:1/-1;justify-content:flex-start}}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 14px}
@@ -344,7 +352,18 @@ if (!DEMO) {
     async vendedores() { const {data, error} = await SB.rpc('admin_vendedores'); if (error) throw error; return data; },
     async setVendedor(id, patch) { const {error} = await SB.from('profiles').update(patch).eq('id', id); if (error) throw error; },
     async setDestacado(id, destacado) { const {error} = await SB.from('vehicles').update({destacado}).eq('id', id); if (error) throw error; },
-    async del(v) { const {error} = await SB.from('vehicles').delete().eq('id', v.id); if (error) throw error; await API.removePhotos(v.fotos || []); }
+    async del(v) { const {error} = await SB.from('vehicles').delete().eq('id', v.id); if (error) throw error; await API.removePhotos(v.fotos || []); },
+    async subirFotoOferta(sid, blob) {
+      const path = `ofertas/${sid}/${uuid()}.jpg`;
+      const {error} = await SB.storage.from('vehiculos').upload(path, blob, {contentType: 'image/jpeg', cacheControl: '31536000'});
+      if (error) throw error; return path;
+    },
+    async enviarOferta(o) { const {error} = await SB.from('solicitudes').insert(o); if (error) throw error; },
+    async ofertas() { const {data, error} = await SB.rpc('ofertas_lista'); if (error) throw error; return data || []; },
+    async tomarOferta(id) { const {data, error} = await SB.rpc('oferta_tomar', {sid: id}); if (error) throw error; return data; },
+    async actualizarOferta(id, estado, nota) { const {error} = await SB.rpc('oferta_actualizar', {sid: id, nuevo_estado: estado, nueva_nota: nota}); if (error) throw error; },
+    async borrarOferta(o) { const {error} = await SB.rpc('oferta_borrar', {sid: o.id}); if (error) throw error; await API.removePhotos(o.fotos || []).catch(() => {}); },
+    async ofertasNuevas() { const {data} = await SB.rpc('ofertas_nuevas'); return data || 0; }
   });
 } else {
   /* ---- modo demostración: datos de ejemplo guardados en este navegador ---- */
@@ -370,6 +389,11 @@ if (!DEMO) {
     fotos: [], estado: 'publicado', destacado: i < 3, vistas: 20 + i * 7, created_at: new Date(Date.now() - i * 864e5).toISOString()
   }))});
   let D; try { D = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { D = seed(); }
+  if (!D.ofertas) D.ofertas = [
+    ['Laura Méndez', 'Mazda', '3', 'i Sport', 2019, 62000, 'Automática', 255000, 'Único dueño, servicios en agencia. Quiero venderlo esta semana.', 2],
+    ['Jorge Ramírez', 'Nissan', 'March', 'Advance', 2018, 91000, 'Manual', null, 'Tiene un rayón en la puerta trasera. Factura original.', 26],
+    ['Ana Torres', 'Volkswagen', 'Tiguan', 'Comfortline', 2020, 54000, 'Automática', 420000, '', 50]
+  ].map(([nombre, marca, modelo, version, anio, kilometraje, transmision, precio_esperado, comentarios, h], i) => ({id: 'o' + (i + 1), nombre, whatsapp: '55' + String(10000000 + i * 1234567).slice(0, 8), email: '', marca, modelo, version, anio, kilometraje, transmision, precio_esperado, comentarios, fotos: [], estado: 'nueva', tomada_por: null, tomada_at: null, nota: '', created_at: new Date(Date.now() - h * 36e5).toISOString()}));
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch { toast('El navegador no dejó guardar (espacio lleno).'); } };
   let sess = null; try { sess = localStorage.getItem('avd-demo-session'); } catch {}
   const setSess = id => { sess = id; try { id ? localStorage.setItem('avd-demo-session', id) : localStorage.removeItem('avd-demo-session'); } catch {} };
@@ -418,7 +442,20 @@ if (!DEMO) {
     async vendedores() { return D.users.map(u => ({...u, estado: u.estado || 'activo', autos: D.vehicles.filter(v => v.owner_id === u.id).length, publicados: D.vehicles.filter(v => v.owner_id === u.id && v.estado === 'publicado').length})); },
     async setVendedor(id, patch) { Object.assign(userById(id), patch); persist(); },
     async setDestacado(id, d) { D.vehicles.find(x => x.id === id).destacado = d; persist(); },
-    async del(v) { D.vehicles = D.vehicles.filter(x => x.id !== v.id); persist(); }
+    async del(v) { D.vehicles = D.vehicles.filter(x => x.id !== v.id); persist(); },
+    async subirFotoOferta(sid, blob) { return await API.upload(sid, blob); },
+    async enviarOferta(o) { D.ofertas.unshift({...o, created_at: new Date().toISOString(), estado: 'nueva', tomada_por: null, tomada_at: null, nota: ''}); persist(); },
+    async ofertas() {
+      const me = USER?.id, adm = !!PROFILE?.es_admin;
+      return D.ofertas.filter(o => adm || o.estado === 'nueva' || o.tomada_por === me).map(o => {
+        const ver = adm || o.tomada_por === me;
+        return {...o, nombre: ver ? o.nombre : o.nombre.split(' ')[0], whatsapp: ver ? o.whatsapp : '', email: ver ? o.email : '', nota: ver ? o.nota : '', tomada_por_nombre: userById(o.tomada_por)?.nombre || null, mia: !!me && o.tomada_por === me};
+      });
+    },
+    async tomarOferta(id) { const o = D.ofertas.find(x => x.id === id); if (!o || o.estado !== 'nueva') return false; Object.assign(o, {estado: 'tomada', tomada_por: USER.id, tomada_at: new Date().toISOString()}); persist(); return true; },
+    async actualizarOferta(id, estado, nota) { const o = D.ofertas.find(x => x.id === id); Object.assign(o, {estado, nota}, estado === 'nueva' ? {tomada_por: null, tomada_at: null} : {}); persist(); },
+    async borrarOferta(o) { D.ofertas = D.ofertas.filter(x => x.id !== o.id); persist(); },
+    async ofertasNuevas() { return D.ofertas.filter(o => o.estado === 'nueva').length; }
   });
 }
 
@@ -464,8 +501,8 @@ async function home() {
    <div class="art"><img src="img/lote.jpg" alt="Autos seminuevos en el lote de ${esc(N.nombre)}" width="1500" height="1125"></div></div></section>
    <section class="band"><div class="wrap"><div class="head"><h2>Recién llegados</h2><a class="btn ghost sm" href="#/autos">Ver todos</a></div><div class="grid" id="latest"><div class="loading">Cargando autos…</div></div></div></section>
    <section class="band" style="padding-top:0"><div class="wrap"><div class="head"><h2>Busca por tipo</h2></div><div class="types">${['Sedán','Hatchback','SUV','Pickup','Van','Coupé'].map(t => `<a href="#/autos?carroceria=${encodeURIComponent(t)}">${carSvg('#7d838e', t, false)}${esc(t)}</a>`).join('')}</div></div></section>
-   <section class="band sell"><div class="wrap"><div><h2>¿Vendes tu auto?</h2><p>Publícalo gratis aquí. Tú subes las fotos, tú pones el precio y los compradores te escriben directo.</p><a class="btn" href="#/registro">Publicar mi auto</a></div>
-   <div class="steps"><div><b>Crea tu cuenta</b>Con tu correo y WhatsApp, en un minuto.</div><div><b>Sube tu auto</b>Fotos, precio, kilometraje y detalles desde tu celular.</div><div><b>Recibe mensajes</b>Los interesados te contactan por WhatsApp o llamada.</div></div></div></section>
+   <section class="band sell"><div class="wrap"><div><h2>¿Quieres vender tu auto?</h2><p>Déjanos sus datos y unas fotos. Nuestros asesores lo revisan y te contactan por WhatsApp con una oferta. Sin crear cuenta y sin compromiso.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#/vender">Recibir una oferta</a><a class="btn ghost light" href="#/registro">Prefiero publicarlo yo</a></div></div>
+   <div class="steps"><div><b>Cuéntanos de tu auto</b>Marca, modelo, año, kilometraje y fotos, en 2 minutos.</div><div><b>Lo revisamos</b>Un asesor de ${esc(N.nombre)} toma tu solicitud.</div><div><b>Te contactamos</b>Recibes la oferta por WhatsApp y acuerdan la revisión.</div></div></div></section>
    ${visitBlock()}`);
   $('#qs').onsubmit = e => { e.preventDefault(); const p = new URLSearchParams([...new FormData(e.target)].filter(([, v]) => v)); location.hash = '#/autos' + (p.toString() ? '?' + p : ''); };
   try { const {rows} = await API.list({}, 'recientes', 0); $('#latest') && ($('#latest').innerHTML = rows.slice(0, 8).map(card).join('') || '<div class="empty">Aún no hay autos publicados. <a href="#/registro">Publica el primero</a>.</div>'); }
@@ -577,14 +614,59 @@ async function detail(id) {
 
 /* ----- páginas informativas ----- */
 function vender() {
-  view(`<section class="band sell"><div class="wrap"><div><h1>Vende tu auto más rápido</h1><p>Publica gratis en ${esc(N.nombre)}. Tu anuncio aparece junto a los autos de nuestro lote, frente a compradores de la Ciudad de México.</p>
-   <a class="btn" href="${USER ? '#/publicar' : '#/registro'}">${USER ? 'Publicar un auto' : 'Crear mi cuenta gratis'}</a></div>
-   <div class="steps"><div><b>Crea tu cuenta</b>Solo necesitas correo, nombre y WhatsApp.</div><div><b>Sube tu auto</b>Hasta 15 fotos, precio, kilometraje y descripción.</div><div><b>Administra</b>Edita, pausa o marca como vendido cuando quieras.</div></div></div></section>
-   <section class="band"><div class="wrap split"><img src="img/llaves.jpg" alt="Llaves de autos en venta" loading="lazy"><div><h2>Consejos para vender rápido</h2><div class="visit">
-   <div><b>Buenas fotos</b>Con luz de día, el auto limpio, de frente, de lado, de atrás, interiores y tablero con el kilometraje.</div>
-   <div><b>Precio real</b>Compara con autos parecidos en el catálogo. Un precio justo recibe más mensajes.</div>
-   <div><b>Responde pronto</b>Los compradores escriben a varios vendedores; quien contesta primero, vende primero.</div></div>
-   <p class="muted" style="margin-top:20px">¿Prefieres que nosotros lo vendamos o te lo compremos? Visítanos en el lote.</p></div></div></section>${visitBlock(false)}`);
+  const years = Array.from({length: YEAR + 2 - 1950}, (_, i) => YEAR + 1 - i);
+  view(`<section class="band sell"><div class="wrap"><div><h1>Vende tu auto sin complicaciones</h1><p>Déjanos los datos de tu auto y nuestros asesores te contactan por WhatsApp con una oferta. No necesitas crear cuenta.</p><a class="btn" href="#oferta">Empezar</a></div>
+   <div class="steps"><div><b>1. Cuéntanos de tu auto</b>Datos básicos y unas fotos desde tu celular.</div><div><b>2. Un asesor lo revisa</b>Tu solicitud llega a nuestro equipo de compra.</div><div><b>3. Te contactamos</b>Recibes la oferta por WhatsApp y agendan la revisión en el lote.</div></div></div></section>
+   <section class="band" id="oferta"><div class="wrap" style="max-width:900px"><form class="box" id="of" novalidate>
+    <h2 style="margin-top:0">Datos de tu auto</h2><div class="fgrid">
+    <label>Marca<select name="marca" required>${opts(MARCAS, '', 'Elige la marca')}</select></label>
+    <label>Modelo<input name="modelo" required maxlength="60" placeholder="Ej. Versa"></label>
+    <label>Versión (opcional)<input name="version" maxlength="60" placeholder="Ej. Advance"></label>
+    <label>Año<select name="anio" required>${opts(years, '', 'Elige el año')}</select></label>
+    <label>Kilometraje<input name="kilometraje" type="number" inputmode="numeric" min="0" step="1" required placeholder="Ej. 65000"></label>
+    <label>Transmisión<select name="transmision">${opts(TRANS, 'Automática')}</select></label>
+    <label>¿Cuánto esperas recibir? (opcional)<input name="precio_esperado" type="number" inputmode="numeric" min="0" step="1000" placeholder="Ej. 230000"></label>
+    <label class="full">Comentarios (opcional)<textarea name="comentarios" maxlength="2000" placeholder="Dueños, servicios, factura, detalles de pintura o mecánicos, si tiene adeudos…"></textarea></label>
+    </div>
+    <h3>Fotos (opcional, hasta 6)</h3><p class="muted small" style="margin-top:0">Frente, lados, interior y tablero con el kilometraje. Con fotos te damos una oferta más precisa.</p><div class="photos" id="oph"></div><input type="file" id="ofile" accept="image/*" multiple hidden>
+    <h3>Tus datos</h3><div class="fgrid">
+    <label>Tu nombre<input name="nombre" required maxlength="80" autocomplete="name" placeholder="Ej. Juan Pérez"></label>
+    <label>WhatsApp (10 dígitos)<input name="whatsapp" type="tel" inputmode="numeric" required autocomplete="tel-national" placeholder="55 1234 5678"></label>
+    <label>Correo (opcional)<input name="email" type="email" maxlength="120" autocomplete="email"></label>
+    <label class="hp" aria-hidden="true">Empresa<input name="empresa" tabindex="-1" autocomplete="off"></label>
+    </div><p class="muted small">Solo nuestros asesores verán tu WhatsApp, y únicamente para hablar de la compra de tu auto.</p>
+    <div class="err" id="oerr"></div><button id="osend">Enviar mi auto</button></form>
+   <p class="muted" style="margin-top:22px">¿Prefieres anunciarlo tú mismo? <a href="${USER ? '#/publicar' : '#/registro'}">${USER ? 'Publica tu auto' : 'Crea una cuenta de vendedor'}</a> y los compradores te escribirán directo.</p></div></section>
+   <section class="band" style="padding-top:0"><div class="wrap split"><img src="img/llaves.jpg" alt="Llaves de autos en venta" loading="lazy"><div><h2>Antes de vender</h2><div class="visit">
+   <div><b>Ten tus papeles a la mano</b>Factura, tenencias o refrendos, verificación y tarjeta de circulación.</div>
+   <div><b>Fotos claras</b>Con luz de día y el auto limpio. Incluye el tablero con el kilometraje.</div>
+   <div><b>Sé claro con los detalles</b>Golpes, fallas o adeudos: así la oferta no cambia en la revisión.</div></div></div></div></section>${visitBlock(false)}`);
+  const ph = $('#oph'), file = $('#ofile'); let items = [];
+  const draw = () => { ph.innerHTML = items.map((it, i) => `<div class="p"><img src="${esc(it.url)}" alt="Foto ${i + 1}"><button type="button" class="x" data-x="${i}" aria-label="Quitar foto">✕</button></div>`).join('') + (items.length < 6 ? `<div class="drop" id="odrop" role="button" tabindex="0"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Agregar fotos</div>` : ''); };
+  draw();
+  const add = fs => { [...fs].filter(f => f.type.startsWith('image/')).slice(0, 6 - items.length).forEach(f => items.push({file: f, url: URL.createObjectURL(f)})); draw(); };
+  ph.onclick = e => { const x = e.target.closest('[data-x]'); if (x) { items.splice(+x.dataset.x, 1); draw(); } else if (e.target.closest('#odrop')) file.click(); };
+  ph.onkeydown = e => { if (e.target.id === 'odrop' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); file.click(); } };
+  ph.ondragover = e => e.preventDefault(); ph.ondrop = e => { e.preventDefault(); add(e.dataTransfer.files); };
+  file.onchange = () => { add(file.files); file.value = ''; };
+  $('a[href="#oferta"]').onclick = e => { e.preventDefault(); $('#oferta').scrollIntoView({behavior: 'smooth'}); };
+  $('#of').onsubmit = async e => {
+    e.preventDefault(); const f = e.target, d = Object.fromEntries(new FormData(f)), er = $('#oerr'), btn = $('#osend'); er.textContent = '';
+    if (d.empresa) return; // bots
+    const miss = [['marca', 'la marca'], ['modelo', 'el modelo'], ['anio', 'el año'], ['kilometraje', 'el kilometraje'], ['nombre', 'tu nombre']].find(([k]) => !String(d[k]).trim());
+    if (miss) { er.textContent = 'Falta ' + miss[1] + '.'; f[miss[0]].focus(); return; }
+    if (digits(d.whatsapp).length !== 10) { er.textContent = 'Escribe tu WhatsApp a 10 dígitos.'; f.whatsapp.focus(); return; }
+    if (d.email && !/^\S+@\S+\.\S+$/.test(d.email)) { er.textContent = 'Revisa tu correo, o déjalo vacío.'; f.email.focus(); return; }
+    btn.disabled = true;
+    try {
+      const sid = uuid(), fotos = [];
+      for (const [i, it] of items.entries()) { btn.textContent = `Subiendo fotos ${i + 1} de ${items.length}…`; fotos.push(await API.subirFotoOferta(sid, await shrink(it.file))); }
+      btn.textContent = 'Enviando…';
+      await API.enviarOferta({id: sid, nombre: d.nombre.trim(), whatsapp: digits(d.whatsapp), email: d.email.trim(), marca: d.marca, modelo: d.modelo.trim(), version: d.version.trim(), anio: +d.anio, kilometraje: Math.round(+d.kilometraje), transmision: d.transmision, precio_esperado: d.precio_esperado ? Math.round(+d.precio_esperado) : null, comentarios: d.comentarios.trim(), fotos});
+      $('#oferta .wrap').innerHTML = `<div class="box" style="text-align:center;padding:40px 22px"><h2 style="margin-top:0">¡Gracias, ${esc(d.nombre.trim().split(' ')[0])}!</h2><p>Recibimos los datos de tu ${esc(d.marca)} ${esc(d.modelo.trim())} ${esc(d.anio)}. Un asesor te escribirá al WhatsApp ${esc(fmtTel(digits(d.whatsapp)))} para darte una oferta.</p><p class="muted small">Normalmente respondemos el mismo día en horario de atención.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"><a class="btn" href="#/autos">Ver autos en venta</a><a class="btn ghost" href="#/">Ir al inicio</a></div></div>`;
+      $('#oferta').scrollIntoView({behavior: 'smooth'});
+    } catch (x) { er.textContent = errMsg(x); btn.disabled = false; btn.textContent = 'Enviar mi auto'; }
+  };
 }
 function contacto() {
   view(`<section class="band" style="background:linear-gradient(90deg,rgba(13,13,15,.92),rgba(13,13,15,.55)),url(img/lote2.jpg) center/cover;color:#fff;padding:90px 0"><div class="wrap"><h1>Somos ${esc(N.nombre)}</h1><p style="max-width:640px;color:#c9ccd4;font-size:18px">Mercado de autos en la Ciudad de México con más de 20 años de experiencia. Compra, venta, cambio y consignación de autos seminuevos, con trato directo.</p></div></section><section class="band" style="padding-bottom:0"><div class="wrap split"><img src="img/crv.jpg" alt="Camioneta negra en el lote" loading="lazy"><div><h2>Lo que hacemos</h2><div class="visit"><div><b>Compra</b>Elige entre los autos de nuestro lote y de vendedores particulares.</div><div><b>Venta y consignación</b>Deja tu auto con nosotros o publícalo tú mismo en el sitio.</div><div><b>Cambio</b>Recibimos tu auto a cuenta del siguiente.</div></div></div></div></section>${visitBlock()}`);
@@ -629,13 +711,15 @@ async function panel(tab) {
   if (!needUser()) return;
   const admin = PROFILE?.es_admin;
   const ok = admin || PROFILE?.estado === 'activo';
-  const tabs = [['panel', 'Mis anuncios'], ['perfil', 'Mi perfil'], ...(admin ? [['todos', 'Todos los anuncios'], ['vendedores', 'Vendedores']] : [])];
+  const nuevas = ok ? await API.ofertasNuevas().catch(() => 0) : 0;
+  const tabs = [['panel', 'Mis anuncios'], ...(ok ? [['ofertas', `Autos ofrecidos${nuevas ? ` <span class="badge">${nuevas}</span>` : ''}`]] : []), ['perfil', 'Mi perfil'], ...(admin ? [['todos', 'Todos los anuncios'], ['vendedores', 'Vendedores']] : [])];
   view(`<div class="wrap" style="padding-top:26px;padding-bottom:60px"><div class="head"><div><h1 style="font-size:36px;margin:0">Hola, ${esc(PROFILE?.nombre || 'anunciante')}</h1><div class="muted small">${esc(USER.email || '')}</div></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap">${ok ? '<a class="btn" href="#/publicar">Publicar un auto</a>' : ''}<button class="ghost" id="out">Salir</button></div></div>
    ${ok ? '' : `<div class="box" style="background:var(--soft);border:0;margin-top:14px"><b>${PROFILE?.estado === 'suspendido' ? 'Tu cuenta está suspendida.' : 'Tu cuenta está en revisión.'}</b> ${PROFILE?.estado === 'suspendido' ? 'Tus autos no se muestran en el sitio. Comunícate con' : 'Cuando la active'} ${esc(N.nombre)}${PROFILE?.estado === 'suspendido' ? '.' : ' podrás publicar tus autos. Mientras, revisa que tu WhatsApp esté correcto en Mi perfil.'}${N.telefono ? ' Tel. ' + esc(fmtTel(N.telefono)) : ''}</div>`}<nav class="tabs">${tabs.map(([k, t]) => `<a href="#/${k}" class="${k === tab ? 'on' : ''}">${t}</a>`).join('')}</nav><div id="pbody"><div class="loading">Cargando…</div></div></div>`);
   $('#out').onclick = async () => { await API.signOut(); USER = null; PROFILE = null; await refreshUser(); location.hash = '#/'; toast('Sesión cerrada'); };
   if (tab === 'perfil') return profileForm();
   if (tab === 'vendedores') return admin ? sellers() : (location.hash = '#/panel');
+  if (tab === 'ofertas') return ok ? ofertasView() : (location.hash = '#/panel');
   let list; try { list = await API.mine(tab === 'todos'); } catch (e) { return ($('#pbody').innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`); }
   const body = $('#pbody'); if (!body) return;
   if (!list.length) return (body.innerHTML = `<div class="empty"><h3>Todavía no tienes autos publicados</h3>${ok ? '<p class="muted">Sube tu primer auto: solo toma unos minutos.</p><a class="btn" href="#/publicar">Publicar mi primer auto</a>' : ''}</div>`);
@@ -657,6 +741,51 @@ async function panel(tab) {
       else { await API.setEstado(v.id, a); toast(a === 'vendido' ? '¡Felicidades por la venta!' : a === 'pausado' ? 'Anuncio pausado' : 'Anuncio publicado'); }
       panel(tab);
     } catch (x) { toast(errMsg(x)); }
+  };
+}
+
+const hace = t => { const m = Math.round((Date.now() - new Date(t)) / 6e4); return m < 60 ? `hace ${Math.max(1, m)} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
+const OEST = {nueva: 'Nueva', tomada: 'En contacto', comprado: 'Comprado', descartada: 'No se concretó'};
+let OFILTRO = 'nuevas';
+async function ofertasView() {
+  const body = $('#pbody'), admin = PROFILE?.es_admin;
+  let list; try { list = await API.ofertas(); } catch (e) { return (body.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`); }
+  if (!$('#pbody')) return;
+  const filtros = [['nuevas', 'Nuevas', o => o.estado === 'nueva'], ['mias', 'Las que tomé', o => o.mia], ...(admin ? [['todas', 'Todas', () => true]] : [])];
+  if (!filtros.some(f => f[0] === OFILTRO)) OFILTRO = 'nuevas';
+  const shown = list.filter(filtros.find(f => f[0] === OFILTRO)[2]);
+  const wa = o => `https://wa.me/52${o.whatsapp}?text=${encodeURIComponent(`Hola ${o.nombre.split(' ')[0]}, te escribo de ${N.nombre} por tu ${o.marca} ${o.modelo} ${o.anio} que nos ofreciste en nuestro sitio.`)}`;
+  body.innerHTML = `<p class="muted" style="margin-top:0">Personas que quieren vender su auto. Toma una oferta para ver el contacto: al tomarla, deja de aparecer para los demás vendedores.</p>
+   <div class="chips" id="ofil">${filtros.map(([k, t, fn]) => `<button type="button" data-f="${k}" class="${k === OFILTRO ? 'on' : ''}">${t} (${list.filter(fn).length})</button>`).join('')}</div>
+   ${shown.length ? `<div class="rows">${shown.map(o => {
+    const ver = admin || o.mia;
+    return `<div class="row oferta" data-id="${esc(o.id)}">
+    <div class="ph">${o.fotos?.[0] ? `<a href="${esc(API.photo(o.fotos[0]))}" target="_blank" rel="noopener"><img src="${esc(API.photo(o.fotos[0]))}" alt="" loading="lazy"></a>` : carSvg('#bfc4cb', 'Sedán')}</div>
+    <div><b>${esc(o.marca)} ${esc(o.modelo)} ${esc(o.version || '')} ${esc(o.anio)}</b> <span class="st o-${esc(o.estado)}">${OEST[o.estado]}</span>
+     <div>${num(o.kilometraje)} km · ${esc(o.transmision || '')}${o.precio_esperado ? ' · Espera ' + money(o.precio_esperado) : ''}</div>
+     <div class="muted small">${hace(o.created_at)} · ${esc(o.nombre)}${o.tomada_por_nombre && !o.mia ? ' · Atiende: ' + esc(o.tomada_por_nombre) : ''}${o.mia ? ' · La tomaste tú' : ''}${o.fotos?.length > 1 ? ` · <a href="#" data-a="fotos">${o.fotos.length} fotos</a>` : ''}</div>
+     ${o.comentarios ? `<div class="small" style="margin-top:4px">${esc(o.comentarios)}</div>` : ''}
+     ${ver && o.whatsapp ? `<div class="ocontact"><b>${esc(o.nombre)}</b> · WhatsApp ${esc(fmtTel(o.whatsapp))}${o.email ? ' · ' + esc(o.email) : ''}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a class="btn sm wa" href="${esc(wa(o))}" target="_blank" rel="noopener">Escribir por WhatsApp</a><a class="btn ghost sm" href="tel:${esc(o.whatsapp)}">Llamar</a></div></div>` : ''}
+     ${ver && o.estado !== 'nueva' ? `<div class="oedit"><select data-k="estado" aria-label="Estado">${opts([['tomada', 'En contacto'], ['comprado', 'Comprado'], ['descartada', 'No se concretó']], o.estado)}</select><input data-k="nota" maxlength="1000" placeholder="Nota (ej. ofrecimos $210,000, revisión el sábado)" value="${esc(o.nota || '')}"><button class="ghost sm" data-a="guardar">Guardar</button></div>` : ''}
+     <div class="ophotos" hidden>${(o.fotos || []).map(f => `<a href="${esc(API.photo(f))}" target="_blank" rel="noopener"><img src="${esc(API.photo(f))}" alt="" loading="lazy"></a>`).join('')}</div>
+    </div>
+    <div class="acts">${o.estado === 'nueva' ? '<button class="sm" data-a="tomar">Tomar oferta</button>' : ''}
+     ${ver && o.estado !== 'nueva' ? '<button class="ghost sm" data-a="liberar">Liberar</button>' : ''}
+     ${admin ? '<button class="ghost sm" data-a="borrar" style="color:var(--red2)">Borrar</button>' : ''}</div></div>`;
+   }).join('')}</div>` : `<div class="empty">${OFILTRO === 'nuevas' ? 'No hay ofertas nuevas por ahora. Cuando alguien llene el formulario de <a href="#/vender">Vender mi auto</a>, aparecerá aquí.' : 'No hay ofertas en esta lista.'}</div>`}`;
+  body.onclick = async e => {
+    const fb = e.target.closest('#ofil button'); if (fb) { OFILTRO = fb.dataset.f; return ofertasView(); }
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const row = b.closest('.row'), o = list.find(x => x.id === row.dataset.id), a = b.dataset.a;
+    if (a === 'fotos') { e.preventDefault(); const g = $('.ophotos', row); g.hidden = !g.hidden; return; }
+    try {
+      b.disabled = true;
+      if (a === 'tomar') { if (await API.tomarOferta(o.id)) { toast('Oferta tomada. Ya puedes ver el contacto.'); OFILTRO = 'mias'; } else toast('Otro vendedor ya tomó esta oferta.'); }
+      else if (a === 'guardar') { await API.actualizarOferta(o.id, $('[data-k=estado]', row).value, $('[data-k=nota]', row).value.trim()); toast('Guardado'); }
+      else if (a === 'liberar') { if (!await confirmBox('¿Liberar esta oferta? Volverá a la lista de nuevas para que otro vendedor la tome.', 'Liberar')) return (b.disabled = false); await API.actualizarOferta(o.id, 'nueva', ''); toast('Oferta liberada'); }
+      else if (a === 'borrar') { if (!await confirmBox(`¿Borrar la oferta del ${o.marca} ${o.modelo} ${o.anio}? Se borrarán también sus fotos.`, 'Borrar')) return (b.disabled = false); await API.borrarOferta(o); toast('Oferta borrada'); }
+      ofertasView();
+    } catch (x) { b.disabled = false; toast(errMsg(x)); }
   };
 }
 
@@ -802,7 +931,7 @@ async function route() {
     else if (r === 'vender') vender();
     else if (r === 'contacto') contacto();
     else if (['entrar', 'registro', 'recuperar', 'nueva-clave'].includes(r)) authPage(r);
-    else if (['panel', 'perfil', 'todos', 'vendedores'].includes(r)) await panel(r);
+    else if (['panel', 'perfil', 'todos', 'vendedores', 'ofertas'].includes(r)) await panel(r);
     else if (r === 'publicar') await editor();
     else if (r === 'editar') await editor(arg);
     else await home();
