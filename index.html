@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autoventa Directa</title>
+<meta name="claude:search" content="Sitio web de un lote de autos seminuevos en la Ciudad de México. Los visitantes buscan autos con filtros de marca, año, precio, kilometraje y tipo, ven fotos y contactan por WhatsApp; los anunciantes crean su cuenta y publican sus vehículos. Diseño blanco con rojo, estilo de portal de clasificados de autos.">
+<meta name="description" content="Compra y vende autos seminuevos en la Ciudad de México. Busca por marca, año, precio y kilometraje, o publica tu auto gratis.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1013);--ink:light-dark(#121317,#eef0f3);--mute:light-dark(#5d6270,#a3a8b4);
+--soft:light-dark(#f3f4f6,#1a1c21);--line:light-dark(#e3e5ea,#2a2d34);--card:light-dark(#ffffff,#16181c);
+--red:#9e2e2b;--red2:light-dark(#9e2e2b,#e0605a);--dark:#0d0d0f;--ok:#16834a;--warn:#b26a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(34px,5.4vw,54px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+h3{font-size:19px;font-weight:600}
+a{color:inherit}
+img{display:block;max-width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+button,.btn{font:600 16px Inter,sans-serif;border:0;border-radius:10px;padding:0 18px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none;background:var(--red);color:#fff}
+.btn.ghost,button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.dark{background:var(--dark);color:#fff}
+.btn.wa{background:#1fa855}
+.btn.sm,button.sm{min-height:38px;padding:0 12px;font-size:14px}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+input,select,textarea{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{min-height:130px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:12px}
+label>input,label>select,label>textarea{margin-top:5px;font-weight:400}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;min-height:68px}
+.logo{display:flex;align-items:center;text-decoration:none}.logo img{height:58px;width:auto}
+.nav{display:flex;gap:4px;margin-left:auto;align-items:center}
+.nav a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500}
+.nav a:hover,.nav a.on{background:var(--soft)}
+.nav .btn{margin-left:6px;padding:0 16px}
+#menuBtn{display:none;margin-left:auto;background:transparent;color:var(--ink);padding:0 10px}
+@media(max-width:860px){
+ #menuBtn{display:inline-flex}
+ .nav{display:none;position:absolute;top:68px;left:0;right:0;background:var(--bg);flex-direction:column;align-items:stretch;padding:8px 18px 18px;border-bottom:1px solid var(--line)}
+ .nav.open{display:flex}.nav .btn{margin:6px 0 0}
+}
+.demo{background:#fff4d6;color:#5a4200;font-size:14px;text-align:center;padding:7px 12px}
+
+/* hero */
+.hero{background:var(--dark);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center;padding-top:48px;padding-bottom:48px}
+.hero p{font-size:18px;color:#c9ccd4;max-width:520px}
+.hero .art{position:relative}
+.hero .art:before{content:"";position:absolute;inset:12% -40% -8% 14%;background:var(--red);border-radius:24px 0 0 24px}
+.hero .art img{position:relative;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.pics{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:16px}.pics img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px}@media(max-width:700px){.pics{grid-template-columns:1fr 1fr}.pics img:first-child{grid-column:1/-1}}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px;align-items:center}.split>img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px}@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}.split>img{aspect-ratio:4/3}}
+.qs{background:#fff;color:#121317;border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}.qs button{grid-column:1/-1}
+.qs select{background:#f3f4f6;border-color:#f3f4f6;color:#121317}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .art{order:-1;max-width:520px}}@media(max-width:560px){.qs{grid-template-columns:minmax(0,1fr)}}
+
+section.band{padding:54px 0}
+.head{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.head h2{margin:0}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{display:flex;flex-direction:column;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.09)}
+.ph{aspect-ratio:4/3;background:var(--soft);position:relative;overflow:hidden}
+.ph img,.ph svg{width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;top:10px;left:10px;background:var(--dark);color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:6px}
+.tag.sold{background:var(--red)}
+.card .bd{padding:13px 15px 15px;display:flex;flex-direction:column;gap:3px;flex:1}
+.card h3{font-size:18px;margin:0}
+.card .price{font:800 22px Archivo,sans-serif;margin-top:auto;padding-top:8px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:14px;color:var(--mute)}
+
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.types a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;background:var(--soft);border-radius:12px;padding:14px 8px 12px;font-weight:600}
+.types a:hover{background:var(--line)}
+.types svg{width:100%;max-width:130px;height:62px}
+
+.sell{background:var(--red);color:#fff}
+.sell .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:30px;align-items:center}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.steps div{background:rgba(255,255,255,.12);border-radius:12px;padding:16px}
+.steps b{display:block;font:800 19px Archivo,sans-serif;margin-bottom:4px}
+.sell .btn{background:#fff;color:var(--red)}
+@media(max-width:860px){.sell .wrap,.steps{grid-template-columns:minmax(0,1fr)}}
+
+.visit{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.visit>div{background:var(--soft);border-radius:14px;padding:20px}
+.visit b{display:block;font:800 18px Archivo,sans-serif;margin-bottom:4px}
+
+/* catalog */
+.cat{display:grid;grid-template-columns:270px minmax(0,1fr);gap:26px;padding-top:26px;padding-bottom:50px}
+.filters{background:var(--soft);border-radius:14px;padding:16px;align-self:start;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto}
+.filters summary{font:800 18px Archivo,sans-serif;cursor:pointer;list-style:none;margin-bottom:10px}
+.filters summary::-webkit-details-marker{display:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 12px}
+.chips button{min-height:36px;padding:0 11px;font-size:14px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.chips button.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.bar select{width:auto}
+.pager{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:24px}
+@media(max-width:860px){.cat{grid-template-columns:minmax(0,1fr)}.filters{position:static}.filters:not([open]) summary{margin:0}}
+.empty{background:var(--soft);border-radius:14px;padding:34px;text-align:center}
+
+/* detail */
+.det{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:'gal side' 'desc side';gap:0 28px;padding-top:22px;padding-bottom:50px}.det>.gw{grid-area:gal}.det>.side{grid-area:side;align-self:start}.det>.dw{grid-area:desc}
+.gal{position:relative}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:14px;background:var(--soft);scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slides>*{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:4/3;min-width:0}
+.slides img,.slides svg{width:100%;height:100%;object-fit:cover}
+.gal .nb{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.55);min-height:44px;width:44px;padding:0;border-radius:50%}
+.gal .prev{left:10px}.gal .next{right:10px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
+.thumbs button{flex:0 0 78px;height:58px;padding:0;border-radius:8px;overflow:hidden;background:var(--soft);box-shadow:inset 0 0 0 2px transparent}
+.thumbs button.on{outline:3px solid var(--red)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.side{display:flex;flex-direction:column;gap:16px}
+.big{font:800 38px Archivo,sans-serif;color:var(--red2)}
+.specs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.specs div{background:var(--card);padding:10px 12px}
+.specs span{display:block;font-size:13px;color:var(--mute)}
+.specs b{font-weight:600}
+.seller{background:var(--soft);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.desc{white-space:pre-line}
+@media(max-width:860px){.det{grid-template-columns:minmax(0,1fr);grid-template-areas:'gal' 'side' 'desc';gap:20px}}
+
+/* forms / panel */
+.narrow{max-width:460px;margin:0 auto;padding:40px 18px 60px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.err{color:var(--red2);font-size:14px;min-height:20px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
+.tabs a{text-decoration:none;padding:9px 14px;border-radius:999px;background:var(--soft);font-weight:600;font-size:15px}
+.tabs a.on{background:var(--ink);color:var(--bg)}
+.rows{display:flex;flex-direction:column;gap:12px}
+.row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.row .ph{border-radius:9px;aspect-ratio:4/3}
+.row .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.st{font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--soft)}
+.st.publicado{background:#dff3e7;color:#0f5c33}.st.pausado{background:#fff1d6;color:#6b4300}.st.vendido{background:#fde2e0;color:#8f1a12}
+@media(max-width:700px){.row{grid-template-columns:96px minmax(0,1fr)}.row .acts{grid-column:1/-1;justify-content:flex-start}}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 14px}
+.fgrid .full{grid-column:1/-1}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0 14px}
+.photos .p{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--soft)}
+.photos .p img{width:100%;height:100%;object-fit:cover}
+.photos .p .x{position:absolute;top:5px;right:5px;min-height:32px;width:32px;padding:0;border-radius:50%;background:rgba(0,0,0,.65)}
+.photos .p .m{position:absolute;bottom:5px;left:5px;min-height:28px;padding:0 8px;font-size:12px;border-radius:6px;background:rgba(0,0,0,.65)}
+.photos .p .first{position:absolute;bottom:5px;left:5px;background:var(--red);color:#fff;font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px}
+.drop{display:flex;align-items:center;justify-content:center;flex-direction:column;border:2px dashed var(--line);border-radius:10px;aspect-ratio:4/3;cursor:pointer;color:var(--mute);font-size:14px;text-align:center;padding:8px}
+.drop:hover{border-color:var(--red)}
+
+footer{background:var(--dark);color:#c9ccd4;padding:36px 0;font-size:15px}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+footer b{color:#fff;display:block;margin-bottom:6px}
+footer a{color:#c9ccd4;text-decoration:none;display:block;padding:3px 0}footer span a{display:inline}#fSocial a{display:inline-block;margin-right:16px}#fAddr{display:block;margin-bottom:6px}
+
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:500;z-index:50;display:none;max-width:90vw}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:40;padding:18px}
+.modal .box{max-width:420px;width:100%}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.loading{padding:60px 0;text-align:center;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="demoBar" class="demo" hidden>Vista previa con autos de ejemplo. Las cuentas y anuncios se guardan solo en este navegador.</div>
+<header class="top">
+ <div class="wrap">
+  <a class="logo" href="#/"><img src="logo.png" alt="Autoventa Directa, mercado de autos" width="130" height="48" id="brand"></a>
+  <button id="menuBtn" aria-label="Menú" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <nav class="nav" id="nav">
+   <a href="#/autos" data-r="autos">Comprar</a>
+   <a href="#/vender" data-r="vender">Vender mi auto</a>
+   <a href="#/contacto" data-r="contacto">Contacto</a>
+   <a href="#/entrar" class="btn" id="acct">Entrar</a>
+  </nav>
+ </div>
+</header>
+<main id="app"><div class="loading">Cargando…</div></main>
+<footer>
+ <div class="wrap">
+  <div><img src="logo.png" alt="Autoventa Directa" style="height:56px;width:auto;margin-bottom:10px"><span id="fAddr"></span><span id="fSocial"></span></div>
+  <div><b>Explorar</b><a href="#/autos">Todos los autos</a><a href="#/autos?carroceria=SUV">Camionetas SUV</a><a href="#/autos?carroceria=Pickup">Pickups</a><a href="#/autos?pmax=200000">Menos de $200,000</a></div>
+  <div><b>Anunciantes</b><a href="#/registro">Crear cuenta</a><a href="#/entrar">Entrar</a><a href="#/panel">Mis anuncios</a></div>
+  <div><b>Contacto</b><span id="fContact"></span></div>
+ </div>
+</footer>
+<div id="toast" role="status"></div>
+<div id="modal"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+/* ======== CONFIGURACIÓN: cambia aquí los datos del negocio ======== */
+const CONFIG = {
+  supabaseUrl: 'https://kbyzmaijtnkqxuhgpnvf.supabase.co',
+  supabaseKey: 'sb_publishable_hOHLnOt_Kl8o1NNcRMRCOQ_ZGwMd7T1',
+  negocio: {
+    nombre: 'Autoventa Directa',
+    whatsapp: '',            // WhatsApp del lote, 10 dígitos, ej. 5512345678
+    telefono: '5555457235',
+    correo: '',
+    direccion: 'Av. Río San Joaquín 30, Col. Pensil, Miguel Hidalgo, Ciudad de México',
+    horario: 'Cierra a las 6:00 p.m.',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Autoventa+Directa+Av.+R%C3%ADo+San+Joaqu%C3%ADn+30+Ciudad+de+M%C3%A9xico',
+    facebook: 'https://www.facebook.com/AutoventaDirecta',
+    instagram: 'https://www.instagram.com/autoventadirecta/'
+  }
+};
+/* ================================================================== */
+
+const N = CONFIG.negocio;
+const DEMO = !CONFIG.supabaseUrl || !window.supabase || /claudeusercontent|claude\.ai/.test(location.hostname) || location.protocol === 'file:' && !CONFIG.supabaseUrl;
+const PAGE = 12;
+const MARCAS = ['Audi','BMW','BYD','Buick','Chevrolet','Chirey','Dodge','Fiat','Ford','GMC','Honda','Hyundai','JAC','Jeep','Kia','Mazda','Mercedes-Benz','MG','Mitsubishi','Nissan','Peugeot','RAM','Renault','Seat','Subaru','Suzuki','Toyota','Volkswagen','Volvo','Otra'];
+const TRANS = ['Automática','Manual'];
+const COMB = ['Gasolina','Diésel','Híbrido','Eléctrico','Gas'];
+const CARR = ['Sedán','Hatchback','SUV','Pickup','Van','Coupé','Convertible','Camión'];
+const COLORES = {Blanco:'#f2f2f2',Negro:'#24262b',Gris:'#7d838e',Plata:'#bfc4cb',Rojo:'#c8261c',Azul:'#1f4fa8',Verde:'#2e7d4f',Beige:'#d8c6a3','Café':'#6d4c35',Amarillo:'#e8b923',Naranja:'#e86a1c',Vino:'#6d1a2a',Otro:'#9aa0a8'};
+const YEAR = new Date().getFullYear();
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => new Intl.NumberFormat('es-MX', {style:'currency', currency:'MXN', maximumFractionDigits:0}).format(+n || 0);
+const num = n => new Intl.NumberFormat('es-MX').format(+n || 0);
+const digits = s => String(s || '').replace(/\D/g, '');
+const opts = (list, sel, blank) => (blank != null ? `<option value="">${esc(blank)}</option>` : '') + list.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${String(v) === String(sel ?? '') ? ' selected' : ''}>${esc(t)}</option>`; }).join('');
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id' + Date.now() + Math.random().toString(16).slice(2));
+const fmtTel = t => digits(t).replace(/(\d{2})(\d{4})(\d{4})/, '$1 $2 $3');
+const title = v => `${v.marca} ${v.modelo}`;
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 3200); }
+function confirmBox(text, okText = 'Sí, continuar') {
+  return new Promise(res => {
+    const m = $('#modal');
+    m.innerHTML = `<div class="modal"><div class="box" role="dialog" aria-modal="true"><p style="margin-top:0">${esc(text)}</p><div class="acts"><button class="ghost" data-a="no">Cancelar</button><button data-a="si">${esc(okText)}</button></div></div></div>`;
+    const done = v => { m.innerHTML = ''; res(v); };
+    m.querySelector('[data-a=no]').onclick = () => done(false);
+    m.querySelector('[data-a=si]').onclick = () => done(true);
+    m.querySelector('[data-a=si]').focus();
+  });
+}
+
+/* ---------- ilustración de auto (cuando no hay fotos) ---------- */
+function carSvg(color = '#bfc4cb', carr = 'Sedán', bg = true) {
+  const shape = ['SUV','Van','Camión'].includes(carr) ? 'suv' : carr === 'Pickup' ? 'pick' : 'sedan';
+  const body = {
+    sedan: 'M30 128V108q2-12 20-16l45-6 35-24q10-6 30-6h45q17 0 30 10l27 22 23 6q13 4 13 18v16z',
+    suv: 'M28 130V98q2-10 18-12l34-4 20-34q4-6 16-6h124q12 0 18 10l20 32q18 4 18 20v26z',
+    pick: 'M24 130V96h126V84l20-34q4-6 16-6h46q12 0 18 10l20 30q24 4 26 20v26z'
+  }[shape];
+  const win = {
+    sedan: '<path d="M138 66l-20 22h57V66zM183 66v22h62l-17-18q-6-4-15-4z"/>',
+    suv: '<path d="M108 52l-14 28h76V52zM178 52v28h90l-18-28z"/>',
+    pick: '<path d="M178 54l-16 30h98l-16-30z"/>'
+  }[shape];
+  const light = ['#f2f2f2','#bfc4cb','#d8c6a3','#e8b923'].includes(color);
+  return `<svg viewBox="0 0 320 180" role="img" aria-label="Ilustración de ${esc(carr)}" preserveAspectRatio="xMidYMid meet">${bg ? '<rect width="320" height="180" fill="var(--soft)"/>' : ''}<ellipse cx="160" cy="144" rx="140" ry="7" fill="#000" opacity=".12"/><path d="${body}" fill="${color}" stroke="${light ? '#9aa0a8' : 'none'}" stroke-width="1.5"/><g fill="#2b3a4a" opacity=".85">${win}</g><rect x="${shape === 'pick' ? 280 : 282}" y="104" width="12" height="6" rx="2" fill="#ffd36b"/><rect x="30" y="106" width="8" height="6" rx="2" fill="#e0261b"/>${[85, 235].map(x => `<circle cx="${x}" cy="132" r="22" fill="#17181c"/><circle cx="${x}" cy="132" r="10" fill="#9aa0a8"/>`).join('')}</svg>`;
+}
+const colorOf = v => COLORES[v.color] || '#bfc4cb';
+
+/* ======================= DATOS ======================= */
+let SB = null, USER = null, PROFILE = null;
+const API = {};
+
+if (!DEMO) {
+  SB = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
+  const pub = p => /^(data:|blob:|https?:)/.test(p) ? p : SB.storage.from('vehiculos').getPublicUrl(p).data.publicUrl;
+  const clean = s => String(s).replace(/[,()*%\\]/g, ' ').trim();
+  Object.assign(API, {
+    photo: pub,
+    async list(f, sort, page) {
+      let q = SB.from('vehicles').select('*', {count: 'exact'}).eq('estado', 'publicado');
+      if (f.marca) q = q.eq('marca', f.marca);
+      if (f.modelo) q = q.ilike('modelo', `%${clean(f.modelo)}%`);
+      if (f.q) { const t = clean(f.q); if (t) q = q.or(`marca.ilike.%${t}%,modelo.ilike.%${t}%,version.ilike.%${t}%`); }
+      if (f.amin) q = q.gte('anio', +f.amin);
+      if (f.amax) q = q.lte('anio', +f.amax);
+      if (f.pmin) q = q.gte('precio', +f.pmin);
+      if (f.pmax) q = q.lte('precio', +f.pmax);
+      if (f.km) q = q.lte('kilometraje', +f.km);
+      if (f.transmision) q = q.eq('transmision', f.transmision);
+      if (f.combustible) q = q.eq('combustible', f.combustible);
+      if (f.carroceria) q = q.eq('carroceria', f.carroceria);
+      const [col, asc] = SORTS[sort]?.[1] || SORTS.recientes[1];
+      if (sort === 'recientes' || !sort) q = q.order('destacado', {ascending: false});
+      q = q.order(col, {ascending: asc}).range(page * PAGE, page * PAGE + PAGE - 1);
+      const {data, count, error} = await q; if (error) throw error;
+      return {rows: data, total: count || 0};
+    },
+    async get(id) {
+      const {data, error} = await SB.from('vehicles').select('*, vendedor:profiles(nombre,whatsapp,telefono,tipo)').eq('id', id).maybeSingle();
+      if (error) throw error; return data;
+    },
+    async view(id) { SB.rpc('sumar_vista', {vid: id}).then(() => {}, () => {}); },
+    async marcas() {
+      const {data} = await SB.from('vehicles').select('marca').eq('estado', 'publicado').limit(2000);
+      return [...new Set((data || []).map(r => r.marca))].sort();
+    },
+    async signUp(email, password, meta) {
+      const {data, error} = await SB.auth.signUp({email, password, options: {data: meta, emailRedirectTo: location.origin + location.pathname}});
+      if (error) throw error; return !!data.session;
+    },
+    async signIn(email, password) { const {error} = await SB.auth.signInWithPassword({email, password}); if (error) throw error; },
+    async signOut() { await SB.auth.signOut(); },
+    async reset(email) { const {error} = await SB.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname}); if (error) throw error; },
+    async newPassword(password) { const {error} = await SB.auth.updateUser({password}); if (error) throw error; },
+    async profile() { if (!USER) return null; const {data} = await SB.from('profiles').select('id,nombre,whatsapp,telefono,tipo,es_admin,estado').eq('id', USER.id).maybeSingle(); return data; },
+    async saveProfile(p) { const {error} = await SB.from('profiles').update(p).eq('id', USER.id); if (error) throw error; },
+    async mine(all) {
+      let q = SB.from('vehicles').select('*, vendedor:profiles(nombre,whatsapp,telefono)').order('created_at', {ascending: false});
+      if (!all) q = q.eq('owner_id', USER.id);
+      const {data, error} = await q; if (error) throw error; return data;
+    },
+    async upload(id, blob) {
+      const path = `${USER.id}/${id}/${uuid()}.jpg`;
+      const {error} = await SB.storage.from('vehiculos').upload(path, blob, {contentType: 'image/jpeg', cacheControl: '31536000'});
+      if (error) throw error; return path;
+    },
+    async removePhotos(paths) { const p = paths.filter(x => !/^(data:|https?:)/.test(x)); if (p.length) await SB.storage.from('vehiculos').remove(p); },
+    async save(v, isNew) {
+      const {vendedor, ...row} = v;
+      const {error} = isNew ? await SB.from('vehicles').insert({...row, owner_id: USER.id}) : await SB.from('vehicles').update(row).eq('id', v.id);
+      if (error) throw error;
+    },
+    async setEstado(id, estado) { const {error} = await SB.from('vehicles').update({estado}).eq('id', id); if (error) throw error; },
+    async vendedores() { const {data, error} = await SB.rpc('admin_vendedores'); if (error) throw error; return data; },
+    async setVendedor(id, patch) { const {error} = await SB.from('profiles').update(patch).eq('id', id); if (error) throw error; },
+    async setDestacado(id, destacado) { const {error} = await SB.from('vehicles').update({destacado}).eq('id', id); if (error) throw error; },
+    async del(v) { const {error} = await SB.from('vehicles').delete().eq('id', v.id); if (error) throw error; await API.removePhotos(v.fotos || []); }
+  });
+} else {
+  /* ---- modo demostración: datos de ejemplo guardados en este navegador ---- */
+  const KEY = 'avd-demo-v1';
+  const seedSeller = {id: 'lote', nombre: 'Autoventa Directa', whatsapp: digits(N.whatsapp), telefono: digits(N.telefono), tipo: 'lote', es_admin: true, estado: 'activo'};
+  const S = [
+    ['Nissan','Versa','Advance',2021,239000,45000,'Automática','Gasolina','Sedán','Blanco','Iztapalapa'],
+    ['Volkswagen','Jetta','Comfortline',2019,279000,68000,'Automática','Gasolina','Sedán','Gris','Coyoacán'],
+    ['Toyota','Hilux','Doble Cabina SR',2020,469000,82000,'Manual','Diésel','Pickup','Plata','Iztapalapa'],
+    ['Mazda','CX-5','i Grand Touring',2022,489000,31000,'Automática','Gasolina','SUV','Rojo','Benito Juárez'],
+    ['Chevrolet','Aveo','LT',2020,169000,59000,'Manual','Gasolina','Sedán','Azul','Iztapalapa'],
+    ['Honda','CR-V','Turbo Plus',2019,399000,74000,'Automática','Gasolina','SUV','Negro','Tlalpan'],
+    ['Kia','Rio','Hatchback EX',2021,229000,38000,'Automática','Gasolina','Hatchback','Rojo','Iztapalapa'],
+    ['Nissan','NP300','Estacas',2018,259000,120000,'Manual','Diésel','Pickup','Blanco','Iztacalco'],
+    ['Toyota','Corolla','Hybrid',2022,399000,28000,'Automática','Híbrido','Sedán','Plata','Coyoacán'],
+    ['Ford','Lobo','Lariat',2017,529000,96000,'Automática','Gasolina','Pickup','Negro','Iztapalapa'],
+    ['Volkswagen','Vento','Starline',2018,159000,88000,'Manual','Gasolina','Sedán','Blanco','Gustavo A. Madero'],
+    ['Hyundai','Creta','GLS',2021,319000,41000,'Automática','Gasolina','SUV','Gris','Iztapalapa']
+  ];
+  const seed = () => ({users: [{...seedSeller, email: 'lote@ejemplo.mx', password: 'demo1234'}], vehicles: S.map((r, i) => ({
+    id: 'v' + (i + 1), owner_id: 'lote', marca: r[0], modelo: r[1], version: r[2], anio: r[3], precio: r[4], kilometraje: r[5], transmision: r[6], combustible: r[7], carroceria: r[8], color: r[9], ubicacion: r[10] + ', CDMX', puertas: r[8] === 'Pickup' ? 4 : 4,
+    descripcion: 'Auto de ejemplo para la vista previa.\nFactura original, tenencias al corriente y verificación vigente.\nAceptamos tu auto a cuenta y te ayudamos con el financiamiento.',
+    fotos: [], estado: 'publicado', destacado: i < 3, vistas: 20 + i * 7, created_at: new Date(Date.now() - i * 864e5).toISOString()
+  }))});
+  let D; try { D = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { D = seed(); }
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch { toast('El navegador no dejó guardar (espacio lleno).'); } };
+  let sess = null; try { sess = localStorage.getItem('avd-demo-session'); } catch {}
+  const setSess = id => { sess = id; try { id ? localStorage.setItem('avd-demo-session', id) : localStorage.removeItem('avd-demo-session'); } catch {} };
+  const userById = id => D.users.find(u => u.id === id);
+  const withSeller = v => v && ({...v, vendedor: (({nombre, whatsapp, telefono, tipo}) => ({nombre, whatsapp, telefono, tipo}))(userById(v.owner_id) || {})});
+  const loadUser = () => { const u = userById(sess); USER = u ? {id: u.id, email: u.email} : null; };
+  loadUser();
+  Object.assign(API, {
+    photo: p => p,
+    async list(f, sort, page) {
+      const has = (s, t) => String(s).toLowerCase().includes(String(t).toLowerCase());
+      let r = D.vehicles.filter(v => v.estado === 'publicado' && (userById(v.owner_id)?.estado || 'activo') === 'activo'
+        && (!f.marca || v.marca === f.marca) && (!f.modelo || has(v.modelo, f.modelo))
+        && (!f.q || has(`${v.marca} ${v.modelo} ${v.version}`, f.q))
+        && (!f.amin || v.anio >= +f.amin) && (!f.amax || v.anio <= +f.amax)
+        && (!f.pmin || v.precio >= +f.pmin) && (!f.pmax || v.precio <= +f.pmax)
+        && (!f.km || v.kilometraje <= +f.km)
+        && (!f.transmision || v.transmision === f.transmision) && (!f.combustible || v.combustible === f.combustible)
+        && (!f.carroceria || v.carroceria === f.carroceria));
+      const [col, asc] = SORTS[sort]?.[1] || SORTS.recientes[1];
+      r.sort((a, b) => ((!sort || sort === 'recientes') && (b.destacado - a.destacado)) || (a[col] > b[col] ? 1 : a[col] < b[col] ? -1 : 0) * (asc ? 1 : -1));
+      return {rows: r.slice(page * PAGE, page * PAGE + PAGE), total: r.length};
+    },
+    async get(id) { return withSeller(D.vehicles.find(v => v.id === id && (v.estado !== 'pausado' || v.owner_id === USER?.id || PROFILE?.es_admin))); },
+    async view(id) { const v = D.vehicles.find(x => x.id === id); if (v) { v.vistas++; persist(); } },
+    async marcas() { return [...new Set(D.vehicles.filter(v => v.estado === 'publicado').map(v => v.marca))].sort(); },
+    async signUp(email, password, meta) {
+      if (D.users.some(u => u.email === email)) throw new Error('User already registered');
+      const u = {id: uuid(), email, password, es_admin: false, estado: 'activo', ...meta}; D.users.push(u); persist(); setSess(u.id); loadUser(); return true;
+    },
+    async signIn(email, password) { const u = D.users.find(x => x.email === email && x.password === password); if (!u) throw new Error('Invalid login credentials'); setSess(u.id); loadUser(); },
+    async signOut() { setSess(null); loadUser(); },
+    async reset() {}, async newPassword(p) { userById(sess).password = p; persist(); },
+    async profile() { const u = userById(sess); return u ? (({password, email, ...p}) => p)(u) : null; },
+    async saveProfile(p) { Object.assign(userById(sess), p); persist(); },
+    async mine(all) { return D.vehicles.filter(v => all || v.owner_id === USER.id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(withSeller); },
+    async upload(id, blob) { return await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); }); },
+    async removePhotos() {},
+    async save(v, isNew) {
+      const {vendedor, ...row} = v;
+      if (isNew) D.vehicles.push({...row, owner_id: USER.id, vistas: 0, destacado: false, created_at: new Date().toISOString()});
+      else Object.assign(D.vehicles.find(x => x.id === v.id), row);
+      persist();
+    },
+    async setEstado(id, estado) { D.vehicles.find(x => x.id === id).estado = estado; persist(); },
+    async vendedores() { return D.users.map(u => ({...u, estado: u.estado || 'activo', autos: D.vehicles.filter(v => v.owner_id === u.id).length, publicados: D.vehicles.filter(v => v.owner_id === u.id && v.estado === 'publicado').length})); },
+    async setVendedor(id, patch) { Object.assign(userById(id), patch); persist(); },
+    async setDestacado(id, d) { D.vehicles.find(x => x.id === id).destacado = d; persist(); },
+    async del(v) { D.vehicles = D.vehicles.filter(x => x.id !== v.id); persist(); }
+  });
+}
+
+const SORTS = {
+  recientes: ['Más recientes', ['created_at', false]],
+  precio_asc: ['Precio: menor a mayor', ['precio', true]],
+  precio_desc: ['Precio: mayor a menor', ['precio', false]],
+  anio_desc: ['Año: más nuevo', ['anio', false]],
+  km_asc: ['Menor kilometraje', ['kilometraje', true]]
+};
+
+const ERRS = {
+  'Invalid login credentials': 'Correo o contraseña incorrectos.',
+  'User already registered': 'Ese correo ya tiene cuenta. Entra o recupera tu contraseña.',
+  'Email not confirmed': 'Primero confirma tu correo con el enlace que te enviamos.',
+  'Password should be at least 6 characters.': 'La contraseña debe tener al menos 6 caracteres.'
+};
+const errMsg = e => ERRS[e?.message] || (/rate limit/i.test(e?.message) ? 'Demasiados intentos. Espera unos minutos e intenta de nuevo.' : /fetch/i.test(e?.message) ? 'Sin conexión. Revisa tu internet.' : (e?.message || 'Algo salió mal. Intenta de nuevo.'));
+
+/* ======================= VISTAS ======================= */
+const app = $('#app');
+const view = html => { app.innerHTML = html; };
+
+function card(v) {
+  const f = v.fotos?.[0];
+  return `<a class="card" href="#/auto/${esc(v.id)}">
+   <div class="ph">${f ? `<img src="${esc(API.photo(f))}" alt="${esc(title(v))}" loading="lazy">` : carSvg(colorOf(v), v.carroceria)}${v.estado === 'vendido' ? '<span class="tag sold">Vendido</span>' : v.destacado ? '<span class="tag">Destacado</span>' : ''}</div>
+   <div class="bd"><h3>${esc(title(v))}</h3><div class="muted small">${esc(v.version)}</div>
+   <div class="meta"><span>${esc(v.anio)}</span><span>${num(v.kilometraje)} km</span><span>${esc(v.transmision)}</span></div>
+   <div class="price">${money(v.precio)}</div>${v.ubicacion ? `<div class="meta"><span>${esc(v.ubicacion)}</span></div>` : ''}</div></a>`;
+}
+
+const PRICE_STEPS = [100000, 150000, 200000, 250000, 300000, 400000, 500000, 700000, 1000000];
+const KM_STEPS = [20000, 40000, 60000, 80000, 100000, 150000];
+
+async function home() {
+  view(`<section class="hero"><div class="wrap">
+   <div><h1>Tu próximo auto está en la Ciudad de México</h1>
+   <p>Más de 20 años comprando, vendiendo y cambiando autos. Seminuevos de nuestro lote y de vendedores particulares. Busca por marca, precio y tipo, y escríbele directo al vendedor por WhatsApp.</p>
+   <form class="qs" id="qs"><select name="marca" aria-label="Marca">${opts(MARCAS.filter(m => m !== 'Otra'), '', 'Todas las marcas')}</select>
+   <select name="pmax" aria-label="Precio máximo">${opts(PRICE_STEPS.map(p => [p, 'Hasta ' + money(p)]), '', 'Cualquier precio')}</select>
+   <select name="carroceria" aria-label="Tipo">${opts(CARR, '', 'Todos los tipos')}</select><button>Buscar</button></form></div>
+   <div class="art"><img src="img/lote.jpg" alt="Autos seminuevos en el lote de ${esc(N.nombre)}" width="1500" height="1125"></div></div></section>
+   <section class="band"><div class="wrap"><div class="head"><h2>Recién llegados</h2><a class="btn ghost sm" href="#/autos">Ver todos</a></div><div class="grid" id="latest"><div class="loading">Cargando autos…</div></div></div></section>
+   <section class="band" style="padding-top:0"><div class="wrap"><div class="head"><h2>Busca por tipo</h2></div><div class="types">${['Sedán','Hatchback','SUV','Pickup','Van','Coupé'].map(t => `<a href="#/autos?carroceria=${encodeURIComponent(t)}">${carSvg('#7d838e', t, false)}${esc(t)}</a>`).join('')}</div></div></section>
+   <section class="band sell"><div class="wrap"><div><h2>¿Vendes tu auto?</h2><p>Publícalo gratis aquí. Tú subes las fotos, tú pones el precio y los compradores te escriben directo.</p><a class="btn" href="#/registro">Publicar mi auto</a></div>
+   <div class="steps"><div><b>Crea tu cuenta</b>Con tu correo y WhatsApp, en un minuto.</div><div><b>Sube tu auto</b>Fotos, precio, kilometraje y detalles desde tu celular.</div><div><b>Recibe mensajes</b>Los interesados te contactan por WhatsApp o llamada.</div></div></div></section>
+   ${visitBlock()}`);
+  $('#qs').onsubmit = e => { e.preventDefault(); const p = new URLSearchParams([...new FormData(e.target)].filter(([, v]) => v)); location.hash = '#/autos' + (p.toString() ? '?' + p : ''); };
+  try { const {rows} = await API.list({}, 'recientes', 0); $('#latest') && ($('#latest').innerHTML = rows.slice(0, 8).map(card).join('') || '<div class="empty">Aún no hay autos publicados. <a href="#/registro">Publica el primero</a>.</div>'); }
+  catch (e) { $('#latest') && ($('#latest').innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`); }
+}
+
+function contactLine() {
+  return [N.whatsapp && `WhatsApp: ${esc(fmtTel(N.whatsapp))}`, N.telefono && `Tel. <a href="tel:+52${digits(N.telefono)}">${esc(fmtTel(N.telefono))}</a>`, N.correo && esc(N.correo)].filter(Boolean).join('<br>') || 'Teléfono y WhatsApp próximamente.';
+}
+function visitBlock(pics = true) {
+  return `<section class="band"><div class="wrap"><div class="head"><h2>Visita nuestro lote</h2></div>${pics ? '<div class="pics"><img src="img/lote2.jpg" alt="Autos bajo techo en el lote" loading="lazy"><img src="img/detalle.jpg" alt="Auto rojo en exhibición" loading="lazy"><img src="img/llave.jpg" alt="Entrega de llaves" loading="lazy"></div>' : ''}<div class="visit">
+   <div><b>Dirección</b>${esc(N.direccion)}${N.mapsUrl ? `<br><a href="${esc(N.mapsUrl)}" target="_blank" rel="noopener">Ver en Google Maps</a>` : ''}</div>
+   <div><b>Horario</b>${esc(N.horario)}</div>
+   <div><b>Contacto</b>${contactLine()}${N.whatsapp ? `<br><a class="btn wa sm" style="margin-top:10px" href="https://wa.me/52${digits(N.whatsapp)}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>` : ''}</div></div></div></section>`;
+}
+
+/* ----- catálogo ----- */
+const FKEYS = ['q','marca','modelo','amin','amax','pmin','pmax','km','transmision','combustible','carroceria'];
+let CAT = null;
+async function catalog(params) {
+  const f = Object.fromEntries(FKEYS.map(k => [k, params.get(k) || '']));
+  const sort = params.get('orden') || 'recientes', page = Math.max(0, (+params.get('p') || 1) - 1);
+  if (!CAT || !$('#cat')) {
+    const years = Array.from({length: YEAR + 2 - 1990}, (_, i) => YEAR + 1 - i);
+    view(`<div class="wrap cat" id="cat"><details class="filters" id="fbox" open><summary>Filtros</summary><form id="ff">
+     <label>Buscar<input name="q" type="search" placeholder="Ej. Jetta, CR-V, Lobo" value="${esc(f.q)}"></label>
+     <label>Marca<select name="marca" id="fMarca">${opts(MARCAS, f.marca, 'Todas')}</select></label>
+     <label>Modelo<input name="modelo" value="${esc(f.modelo)}" placeholder="Ej. Versa"></label>
+     <div class="two"><label>Año desde<select name="amin">${opts(years, f.amin, 'Cualquiera')}</select></label><label>hasta<select name="amax">${opts(years, f.amax, 'Cualquiera')}</select></label></div>
+     <div class="two"><label>Precio mín.<input name="pmin" type="number" inputmode="numeric" min="0" step="1000" placeholder="$" value="${esc(f.pmin)}"></label><label>Precio máx.<input name="pmax" type="number" inputmode="numeric" min="0" step="1000" placeholder="$" value="${esc(f.pmax)}"></label></div>
+     <label>Kilometraje máximo<select name="km">${opts(KM_STEPS.map(k => [k, num(k) + ' km']), f.km, 'Cualquiera')}</select></label>
+     <label>Tipo de carrocería<select name="carroceria">${opts(CARR, f.carroceria, 'Todos')}</select></label>
+     <div class="small" style="font-weight:600">Transmisión</div><div class="chips" data-k="transmision">${['', ...TRANS].map(t => `<button type="button" data-v="${esc(t)}" class="${t === f.transmision ? 'on' : ''}">${esc(t || 'Todas')}</button>`).join('')}</div>
+     <label>Combustible<select name="combustible">${opts(COMB, f.combustible, 'Todos')}</select></label>
+     <input type="hidden" name="transmision" value="${esc(f.transmision)}">
+     <button type="button" class="ghost" id="clr" style="width:100%">Limpiar filtros</button></form></details>
+     <div><div class="bar"><div id="count" class="muted">Buscando…</div><select id="sort" aria-label="Ordenar">${opts(Object.entries(SORTS).map(([k, [t]]) => [k, t]), sort)}</select></div><div class="grid" id="res"></div><div class="pager" id="pager"></div></div></div>`);
+    CAT = true;
+    if (matchMedia('(max-width:860px)').matches) $('#fbox').open = false;
+    const form = $('#ff');
+    const push = (keepPage) => {
+      const p = new URLSearchParams([...new FormData(form)].filter(([, v]) => String(v).trim()));
+      const s = $('#sort').value; if (s !== 'recientes') p.set('orden', s);
+      if (keepPage) p.set('p', keepPage);
+      history.replaceState(null, '', '#/autos' + (p.toString() ? '?' + p : ''));
+      catalog(p);
+    };
+    let t; form.oninput = e => { clearTimeout(t); t = setTimeout(push, e.target.type === 'search' || e.target.name === 'modelo' || e.target.type === 'number' ? 450 : 0); };
+    form.onsubmit = e => e.preventDefault();
+    $('#sort').onchange = () => push();
+    $$('.chips button', form).forEach(b => b.onclick = () => { $$('.chips button', form).forEach(x => x.classList.toggle('on', x === b)); form.transmision.value = b.dataset.v; push(); });
+    $('#clr').onclick = () => { form.reset(); $$('input', form).forEach(i => i.value = ''); $$('select', form).forEach(s => s.value = ''); $$('.chips button', form).forEach((x, i) => x.classList.toggle('on', !i)); push(); };
+    $('#pager').onclick = e => { const b = e.target.closest('button[data-p]'); if (b) { push(b.dataset.p); scrollTo({top: 0}); } };
+  }
+  const tok = CAT = {};
+  try {
+    const {rows, total} = await API.list(f, sort, page);
+    if (CAT !== tok) return;
+    $('#count').textContent = total === 1 ? '1 auto encontrado' : `${num(total)} autos encontrados`;
+    $('#res').innerHTML = rows.map(card).join('') || `<div class="empty" style="grid-column:1/-1"><h3>No encontramos autos con esos filtros</h3><p class="muted">Prueba quitando alguno o ampliando el rango de precio.</p></div>`;
+    const pages = Math.ceil(total / PAGE);
+    $('#pager').innerHTML = pages > 1 ? `<button class="ghost sm" data-p="${page}" ${page ? '' : 'disabled'}>Anterior</button><span class="muted small">Página ${page + 1} de ${pages}</span><button class="ghost sm" data-p="${page + 2}" ${page + 1 < pages ? '' : 'disabled'}>Siguiente</button>` : '';
+  } catch (e) { $('#res').innerHTML = `<div class="empty" style="grid-column:1/-1">${esc(errMsg(e))}</div>`; }
+}
+
+/* ----- detalle ----- */
+async function detail(id) {
+  view('<div class="loading">Cargando…</div>');
+  let v; try { v = await API.get(id); } catch (e) { return view(`<div class="narrow"><div class="empty">${esc(errMsg(e))}</div></div>`); }
+  if (!v) return view(`<div class="narrow"><div class="empty"><h3>Este anuncio ya no está disponible</h3><p><a class="btn" href="#/autos">Ver otros autos</a></p></div></div>`);
+  document.title = `${title(v)} ${v.anio} | ${N.nombre}`;
+  API.view(v.id);
+  const s = v.vendedor || {};
+  const cn = v.contacto_nombre || s.nombre;
+  const wa = digits(v.contacto_whatsapp) || digits(s.whatsapp) || digits(N.whatsapp), tel = digits(v.contacto_telefono) || digits(v.contacto_whatsapp) || digits(s.telefono) || digits(s.whatsapp) || digits(N.telefono);
+  const link = location.href;
+  const msg = encodeURIComponent(`Hola, me interesa el ${title(v)} ${v.version} ${v.anio} de ${money(v.precio)} que vi en ${N.nombre}: ${link}`);
+  const fotos = v.fotos?.length ? v.fotos : null;
+  const slides = fotos ? fotos.map((f, i) => `<img src="${esc(API.photo(f))}" alt="${esc(title(v))}, foto ${i + 1}" ${i ? 'loading="lazy"' : ''}>`).join('') : `<div>${carSvg(colorOf(v), v.carroceria)}</div>`;
+  const specs = [['Año', v.anio], ['Kilometraje', num(v.kilometraje) + ' km'], ['Transmisión', v.transmision], ['Combustible', v.combustible], ['Carrocería', v.carroceria], ['Color', v.color || '—'], ['Puertas', v.puertas || '—'], ['Ubicación', v.ubicacion || '—']];
+  view(`<div class="wrap det">
+   <div class="gw"><div class="gal"><div class="slides" id="slides">${slides}</div>${fotos && fotos.length > 1 ? '<button class="nb prev" aria-label="Foto anterior">‹</button><button class="nb next" aria-label="Foto siguiente">›</button>' : ''}</div>
+   ${fotos && fotos.length > 1 ? `<div class="thumbs" id="thumbs">${fotos.map((f, i) => `<button data-i="${i}" class="${i ? '' : 'on'}" aria-label="Ver foto ${i + 1}"><img src="${esc(API.photo(f))}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+   </div>
+   <aside class="side"><div><a href="#/autos" class="small muted">← Volver a los autos</a><h1 style="font-size:clamp(30px,4vw,42px);margin-top:10px">${esc(title(v))}</h1><div class="muted">${esc(v.version)}</div></div>
+   <div class="big">${money(v.precio)}</div>${v.estado === 'vendido' ? '<div class="st vendido" style="align-self:start;font-size:15px">Este auto ya se vendió</div>' : v.estado === 'pausado' ? '<div class="st pausado" style="align-self:start;font-size:15px">Anuncio pausado (solo tú lo ves)</div>' : ''}
+   <div class="specs">${specs.map(([k, x]) => `<div><span>${k}</span><b>${esc(x)}</b></div>`).join('')}</div>
+   <div class="seller"><div><span class="muted small">${s.tipo === 'lote' || s.tipo === 'agencia' ? 'Vende' : 'Vendedor particular'}</span><h3 style="margin:2px 0 0">${esc(cn || 'Vendedor')}</h3>${v.contacto_nombre && s.nombre && v.contacto_nombre !== s.nombre ? `<div class="muted small">${esc(s.nombre)}</div>` : ''}</div>
+    ${wa ? `<a class="btn wa" href="https://wa.me/52${wa}?text=${msg}" target="_blank" rel="noopener">Escribir por WhatsApp</a>` : ''}
+    ${tel ? `<a class="btn dark" href="tel:+52${tel}">Llamar al ${esc(tel.replace(/(\d{2})(\d{4})(\d{4})/, '$1 $2 $3'))}</a>` : ''}
+    ${!wa && !tel ? '<p class="muted small" style="margin:0">El vendedor aún no agregó teléfono.</p>' : ''}
+    <button class="ghost" id="share">Copiar enlace del anuncio</button></div>
+   <p class="muted small">Recomendación: revisa el auto en persona, verifica la factura y el REPUVE antes de pagar.</p></aside><div class="dw"><h2 style="margin-top:26px">Descripción</h2><p class="desc">${esc(v.descripcion || 'El vendedor no agregó descripción.')}</p></div></div>
+   <section class="band" style="padding-top:0"><div class="wrap"><div class="head"><h2>Autos similares</h2></div><div class="grid" id="sim"></div></div></section>`);
+  const sl = $('#slides'), go = i => { const n = sl.children.length; i = (i + n) % n; sl.scrollTo({left: sl.clientWidth * i, behavior: 'smooth'}); };
+  const cur = () => Math.round(sl.scrollLeft / sl.clientWidth);
+  $('.prev') && ($('.prev').onclick = () => go(cur() - 1));
+  $('.next') && ($('.next').onclick = () => go(cur() + 1));
+  $('#thumbs') && ($('#thumbs').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
+  sl.onscroll = () => $$('#thumbs button').forEach((b, i) => b.classList.toggle('on', i === cur()));
+  sl.tabIndex = 0; sl.onkeydown = e => { if (e.key === 'ArrowRight') go(cur() + 1); if (e.key === 'ArrowLeft') go(cur() - 1); };
+  $('#share').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Enlace copiado'); } catch { toast(link); } };
+  try {
+    let {rows} = await API.list({carroceria: v.carroceria}, 'recientes', 0);
+    rows = rows.filter(x => x.id !== v.id).slice(0, 4);
+    $('#sim') && ($('#sim').innerHTML = rows.map(card).join('') || '<p class="muted">Pronto tendremos más opciones.</p>');
+  } catch {}
+}
+
+/* ----- páginas informativas ----- */
+function vender() {
+  view(`<section class="band sell"><div class="wrap"><div><h1>Vende tu auto más rápido</h1><p>Publica gratis en ${esc(N.nombre)}. Tu anuncio aparece junto a los autos de nuestro lote, frente a compradores de la Ciudad de México.</p>
+   <a class="btn" href="${USER ? '#/publicar' : '#/registro'}">${USER ? 'Publicar un auto' : 'Crear mi cuenta gratis'}</a></div>
+   <div class="steps"><div><b>Crea tu cuenta</b>Solo necesitas correo, nombre y WhatsApp.</div><div><b>Sube tu auto</b>Hasta 15 fotos, precio, kilometraje y descripción.</div><div><b>Administra</b>Edita, pausa o marca como vendido cuando quieras.</div></div></div></section>
+   <section class="band"><div class="wrap split"><img src="img/llaves.jpg" alt="Llaves de autos en venta" loading="lazy"><div><h2>Consejos para vender rápido</h2><div class="visit">
+   <div><b>Buenas fotos</b>Con luz de día, el auto limpio, de frente, de lado, de atrás, interiores y tablero con el kilometraje.</div>
+   <div><b>Precio real</b>Compara con autos parecidos en el catálogo. Un precio justo recibe más mensajes.</div>
+   <div><b>Responde pronto</b>Los compradores escriben a varios vendedores; quien contesta primero, vende primero.</div></div>
+   <p class="muted" style="margin-top:20px">¿Prefieres que nosotros lo vendamos o te lo compremos? Visítanos en el lote.</p></div></div></section>${visitBlock(false)}`);
+}
+function contacto() {
+  view(`<section class="band" style="background:linear-gradient(90deg,rgba(13,13,15,.92),rgba(13,13,15,.55)),url(img/lote2.jpg) center/cover;color:#fff;padding:90px 0"><div class="wrap"><h1>Somos ${esc(N.nombre)}</h1><p style="max-width:640px;color:#c9ccd4;font-size:18px">Mercado de autos en la Ciudad de México con más de 20 años de experiencia. Compra, venta, cambio y consignación de autos seminuevos, con trato directo.</p></div></section><section class="band" style="padding-bottom:0"><div class="wrap split"><img src="img/crv.jpg" alt="Camioneta negra en el lote" loading="lazy"><div><h2>Lo que hacemos</h2><div class="visit"><div><b>Compra</b>Elige entre los autos de nuestro lote y de vendedores particulares.</div><div><b>Venta y consignación</b>Deja tu auto con nosotros o publícalo tú mismo en el sitio.</div><div><b>Cambio</b>Recibimos tu auto a cuenta del siguiente.</div></div></div></div></section>${visitBlock()}`);
+}
+
+/* ----- cuentas ----- */
+function authPage(kind) {
+  if (USER && (kind === 'entrar' || kind === 'registro')) return (location.hash = '#/panel');
+  const F = {
+    entrar: ['Entrar a mi cuenta', `<label>Correo<input name="email" type="email" autocomplete="email" required></label><label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label>`, 'Entrar', `<a href="#/recuperar">Olvidé mi contraseña</a> · ¿No tienes cuenta? <a href="#/registro">Regístrate</a>`],
+    registro: ['Crea tu cuenta de anunciante', `<label>Nombre o nombre del negocio<input name="nombre" required autocomplete="name"></label><label>WhatsApp (10 dígitos)<input name="whatsapp" type="tel" inputmode="numeric" required placeholder="55 1234 5678" autocomplete="tel"></label><label>Tipo de vendedor<select name="tipo">${opts([['particular', 'Particular'], ['agencia', 'Lote o agencia']], 'particular')}</select></label><label>Correo<input name="email" type="email" required autocomplete="email"></label><label>Contraseña (mínimo 6)<input name="password" type="password" minlength="6" required autocomplete="new-password"></label>`, 'Crear cuenta', `Tu cuenta quedará en revisión hasta que ${esc(N.nombre)} la active; después podrás publicar. ¿Ya tienes cuenta? <a href="#/entrar">Entra</a>`],
+    recuperar: ['Recuperar contraseña', `<p class="muted small">Te enviaremos un enlace a tu correo para crear una nueva contraseña.</p><label>Correo<input name="email" type="email" required autocomplete="email"></label>`, 'Enviar enlace', `<a href="#/entrar">Volver</a>`],
+    'nueva-clave': ['Nueva contraseña', `<label>Nueva contraseña (mínimo 6)<input name="password" type="password" minlength="6" required autocomplete="new-password"></label>`, 'Guardar', '']
+  }[kind];
+  view(`<div class="narrow"><div class="box"><h2>${F[0]}</h2><form id="af">${F[1]}<div class="err" id="aerr"></div><button style="width:100%">${F[2]}</button></form><p class="small muted" style="margin-bottom:0">${F[3]}</p></div></div>`);
+  $('#af').onsubmit = async e => {
+    e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); const btn = $('button', e.target); const er = $('#aerr'); er.textContent = '';
+    if (d.whatsapp != null && digits(d.whatsapp).length !== 10) return (er.textContent = 'Escribe tu WhatsApp a 10 dígitos.');
+    btn.disabled = true;
+    try {
+      if (kind === 'entrar') { await API.signIn(d.email.trim(), d.password); await refreshUser(); location.hash = '#/panel'; }
+      if (kind === 'registro') {
+        const logged = await API.signUp(d.email.trim(), d.password, {nombre: d.nombre.trim(), whatsapp: digits(d.whatsapp), tipo: d.tipo});
+        if (logged) { await refreshUser(); toast('¡Cuenta creada!'); location.hash = PROFILE?.estado === 'activo' || PROFILE?.es_admin ? '#/publicar' : '#/panel'; }
+        else view(`<div class="narrow"><div class="box"><h2>Revisa tu correo</h2><p>Te enviamos un enlace a <b>${esc(d.email)}</b> para confirmar tu correo. Después, ${esc(N.nombre)} revisará y activará tu cuenta para que publiques.</p><a class="btn" href="#/entrar">Ir a entrar</a></div></div>`);
+      }
+      if (kind === 'recuperar') { await API.reset(d.email.trim()); view(`<div class="narrow"><div class="box"><h2>Listo</h2><p>Si ese correo tiene cuenta, te llegará un enlace para cambiar tu contraseña.</p></div></div>`); }
+      if (kind === 'nueva-clave') { await API.newPassword(d.password); toast('Contraseña actualizada'); location.hash = '#/panel'; }
+    } catch (x) { er.textContent = errMsg(x); btn.disabled = false; }
+  };
+}
+
+async function refreshUser() {
+  if (SB) { const {data} = await SB.auth.getSession(); USER = data.session?.user || null; }
+  PROFILE = USER ? await API.profile() : null;
+  const a = $('#acct'); a.textContent = USER ? 'Mis anuncios' : 'Entrar'; a.href = USER ? '#/panel' : '#/entrar';
+}
+const needUser = () => { if (!USER) { location.hash = '#/entrar'; toast('Entra a tu cuenta para continuar'); return false; } return true; };
+
+/* ----- panel del anunciante ----- */
+async function panel(tab) {
+  if (!needUser()) return;
+  const admin = PROFILE?.es_admin;
+  const ok = admin || PROFILE?.estado === 'activo';
+  const tabs = [['panel', 'Mis anuncios'], ['perfil', 'Mi perfil'], ...(admin ? [['todos', 'Todos los anuncios'], ['vendedores', 'Vendedores']] : [])];
+  view(`<div class="wrap" style="padding-top:26px;padding-bottom:60px"><div class="head"><div><h1 style="font-size:36px;margin:0">Hola, ${esc(PROFILE?.nombre || 'anunciante')}</h1><div class="muted small">${esc(USER.email || '')}</div></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${ok ? '<a class="btn" href="#/publicar">Publicar un auto</a>' : ''}<button class="ghost" id="out">Salir</button></div></div>
+   ${ok ? '' : `<div class="box" style="background:var(--soft);border:0;margin-top:14px"><b>${PROFILE?.estado === 'suspendido' ? 'Tu cuenta está suspendida.' : 'Tu cuenta está en revisión.'}</b> ${PROFILE?.estado === 'suspendido' ? 'Tus autos no se muestran en el sitio. Comunícate con' : 'Cuando la active'} ${esc(N.nombre)}${PROFILE?.estado === 'suspendido' ? '.' : ' podrás publicar tus autos. Mientras, revisa que tu WhatsApp esté correcto en Mi perfil.'}${N.telefono ? ' Tel. ' + esc(fmtTel(N.telefono)) : ''}</div>`}<nav class="tabs">${tabs.map(([k, t]) => `<a href="#/${k}" class="${k === tab ? 'on' : ''}">${t}</a>`).join('')}</nav><div id="pbody"><div class="loading">Cargando…</div></div></div>`);
+  $('#out').onclick = async () => { await API.signOut(); USER = null; PROFILE = null; await refreshUser(); location.hash = '#/'; toast('Sesión cerrada'); };
+  if (tab === 'perfil') return profileForm();
+  if (tab === 'vendedores') return admin ? sellers() : (location.hash = '#/panel');
+  let list; try { list = await API.mine(tab === 'todos'); } catch (e) { return ($('#pbody').innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`); }
+  const body = $('#pbody'); if (!body) return;
+  if (!list.length) return (body.innerHTML = `<div class="empty"><h3>Todavía no tienes autos publicados</h3>${ok ? '<p class="muted">Sube tu primer auto: solo toma unos minutos.</p><a class="btn" href="#/publicar">Publicar mi primer auto</a>' : ''}</div>`);
+  const stats = ['publicado', 'pausado', 'vendido'].map(s => `${list.filter(v => v.estado === s).length} ${s === 'publicado' ? 'publicados' : s === 'pausado' ? 'pausados' : 'vendidos'}`).join(' · ');
+  body.innerHTML = `<p class="muted">${stats} · ${num(list.reduce((a, v) => a + (v.vistas || 0), 0))} visitas en total</p><div class="rows">${list.map(v => `<div class="row" data-id="${esc(v.id)}">
+    <a class="ph" href="#/auto/${esc(v.id)}">${v.fotos?.[0] ? `<img src="${esc(API.photo(v.fotos[0]))}" alt="" loading="lazy">` : carSvg(colorOf(v), v.carroceria)}</a>
+    <div><b>${esc(title(v))} ${esc(v.anio)}</b> <span class="st ${esc(v.estado)}">${esc(v.estado[0].toUpperCase() + v.estado.slice(1))}</span>${v.destacado ? ' <span class="st">Destacado</span>' : ''}<div>${money(v.precio)} · ${num(v.kilometraje)} km</div><div class="muted small">${num(v.vistas)} visitas${tab === 'todos' && v.vendedor ? ' · Vendedor: ' + esc(v.vendedor.nombre) : ''} · Contacto: ${esc(v.contacto_nombre || v.vendedor?.nombre || '')} ${esc(fmtTel(v.contacto_whatsapp || v.vendedor?.whatsapp || ''))}</div></div>
+    <div class="acts"><a class="btn ghost sm" href="#/editar/${esc(v.id)}">Editar</a>
+     ${v.estado === 'publicado' ? '<button class="ghost sm" data-a="pausado">Pausar</button>' : '<button class="ghost sm" data-a="publicado">Publicar</button>'}
+     ${v.estado !== 'vendido' ? '<button class="ghost sm" data-a="vendido">Vendido</button>' : ''}
+     ${admin ? `<button class="ghost sm" data-a="dest">${v.destacado ? 'Quitar destacado' : 'Destacar'}</button>` : ''}
+     <button class="ghost sm" data-a="del" style="color:var(--red2)">Eliminar</button></div></div>`).join('')}</div>`;
+  body.onclick = async e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const v = list.find(x => x.id === b.closest('.row').dataset.id), a = b.dataset.a;
+    try {
+      if (a === 'del') { if (!await confirmBox(`¿Eliminar el anuncio del ${title(v)} ${v.anio}? Se borrarán también sus fotos.`, 'Eliminar')) return; await API.del(v); toast('Anuncio eliminado'); }
+      else if (a === 'dest') { await API.setDestacado(v.id, !v.destacado); }
+      else { await API.setEstado(v.id, a); toast(a === 'vendido' ? '¡Felicidades por la venta!' : a === 'pausado' ? 'Anuncio pausado' : 'Anuncio publicado'); }
+      panel(tab);
+    } catch (x) { toast(errMsg(x)); }
+  };
+}
+
+async function sellers() {
+  const body = $('#pbody');
+  let list; try { list = await API.vendedores(); } catch (e) { return (body.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`); }
+  const pend = list.filter(u => u.estado === 'pendiente').length;
+  const link = location.origin + location.pathname + '#/registro';
+  body.innerHTML = `<div class="box" style="background:var(--soft);border:0;margin-bottom:16px"><b>Dar acceso a un vendedor:</b> pásale este enlace para que cree su cuenta. Aparecerá aquí como pendiente y tú lo activas.<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input readonly value="${esc(link)}" id="reglink" style="flex:1 1 260px"><button class="sm" id="copyreg">Copiar enlace</button></div></div>
+   <p class="muted">${list.length} cuentas${pend ? ` · <b style="color:var(--red2)">${pend} pendiente${pend > 1 ? 's' : ''} de activar</b>` : ''}</p>
+   <div class="rows">${list.map(u => `<div class="row" data-id="${esc(u.id)}" style="grid-template-columns:minmax(0,1fr) auto">
+    <div><b>${esc(u.nombre || 'Sin nombre')}</b> <span class="st ${u.estado === 'activo' ? 'publicado' : u.estado === 'pendiente' ? 'pausado' : 'vendido'}">${esc(u.estado[0].toUpperCase() + u.estado.slice(1))}</span>${u.es_admin ? ' <span class="st">Administrador</span>' : ''}
+     <div class="small">${esc(u.email || '')}${u.whatsapp ? ' · WhatsApp ' + esc(fmtTel(u.whatsapp)) : ''}${u.telefono ? ' · Tel. ' + esc(fmtTel(u.telefono)) : ''}</div>
+     <div class="muted small">${u.tipo === 'agencia' ? 'Lote o agencia' : u.tipo === 'lote' ? 'Nuestro lote' : 'Particular'} · ${num(u.autos)} autos (${num(u.publicados)} publicados)</div></div>
+    <div class="acts">${u.id === USER.id ? '<span class="muted small">Tú</span>' : `
+     ${u.estado !== 'activo' ? '<button class="sm" data-a="activo">Activar</button>' : '<button class="ghost sm" data-a="suspendido">Suspender</button>'}
+     <button class="ghost sm" data-a="admin">${u.es_admin ? 'Quitar admin' : 'Hacer admin'}</button>`}</div></div>`).join('')}</div>`;
+  $('#copyreg').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Enlace copiado'); } catch { $('#reglink').select(); } };
+  body.onclick = async e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const u = list.find(x => x.id === b.closest('.row').dataset.id), a = b.dataset.a;
+    try {
+      if (a === 'admin') { if (!await confirmBox(u.es_admin ? `¿Quitar permisos de administrador a ${u.nombre}?` : `¿Hacer administrador a ${u.nombre}? Podrá activar vendedores y editar cualquier anuncio.`)) return; await API.setVendedor(u.id, {es_admin: !u.es_admin, ...(u.es_admin ? {} : {estado: 'activo'})}); }
+      else if (a === 'suspendido') { if (!await confirmBox(`¿Suspender a ${u.nombre}? Sus autos dejarán de verse en el sitio hasta que lo actives otra vez.`, 'Suspender')) return; await API.setVendedor(u.id, {estado: 'suspendido'}); toast('Vendedor suspendido'); }
+      else { await API.setVendedor(u.id, {estado: 'activo'}); toast('Vendedor activado'); }
+      sellers();
+    } catch (x) { toast(errMsg(x)); }
+  };
+}
+
+function profileForm() {
+  const p = PROFILE || {};
+  $('#pbody').innerHTML = `<form class="box" id="pf" style="max-width:520px"><label>Nombre o nombre del negocio<input name="nombre" value="${esc(p.nombre)}" required></label>
+   <label>WhatsApp (10 dígitos)<input name="whatsapp" type="tel" inputmode="numeric" value="${esc(p.whatsapp)}" required></label>
+   <label>Teléfono para llamadas (opcional)<input name="telefono" type="tel" inputmode="numeric" value="${esc(p.telefono)}"></label>
+   <label>Tipo de vendedor<select name="tipo">${opts([['particular', 'Particular'], ['agencia', 'Lote o agencia'], ...(p.es_admin ? [['lote', 'Nuestro lote']] : [])], p.tipo)}</select></label>
+   <p class="muted small">Tu nombre, WhatsApp y teléfono se muestran en tus anuncios para que los compradores te contacten.</p><div class="err" id="perr"></div><button>Guardar cambios</button></form>`;
+  $('#pf').onsubmit = async e => {
+    e.preventDefault(); const d = Object.fromEntries(new FormData(e.target));
+    if (digits(d.whatsapp).length !== 10) return ($('#perr').textContent = 'Escribe tu WhatsApp a 10 dígitos.');
+    try { await API.saveProfile({nombre: d.nombre.trim(), whatsapp: digits(d.whatsapp), telefono: digits(d.telefono), tipo: d.tipo}); PROFILE = await API.profile(); toast('Perfil guardado'); } catch (x) { $('#perr').textContent = errMsg(x); }
+  };
+}
+
+/* ----- publicar / editar ----- */
+async function shrink(file, max = DEMO ? 900 : 1600, q = DEMO ? .7 : .82) {
+  let src;
+  try { src = await createImageBitmap(file, {imageOrientation: 'from-image'}); }
+  catch { src = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); }); }
+  const w = src.width, h = src.height, k = Math.min(1, max / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+}
+
+async function editor(id) {
+  if (!needUser()) return;
+  let v = {marca: '', modelo: '', version: '', anio: YEAR - 3, precio: '', kilometraje: '', transmision: 'Automática', combustible: 'Gasolina', carroceria: 'Sedán', color: '', puertas: 4, ubicacion: 'Ciudad de México', descripcion: '', fotos: [], estado: 'publicado', contacto_nombre: PROFILE?.nombre || '', contacto_whatsapp: PROFILE?.whatsapp || '', contacto_telefono: PROFILE?.telefono || ''};
+  const isNew = !id;
+  if (!id && !PROFILE?.es_admin && PROFILE?.estado !== 'activo') return (location.hash = '#/panel');
+  if (id) { view('<div class="loading">Cargando…</div>'); v = await API.get(id).catch(() => null); if (!v) return view('<div class="narrow"><div class="empty">No encontramos ese anuncio.</div></div>'); if (!v.contacto_nombre && !v.contacto_whatsapp) Object.assign(v, {contacto_nombre: v.vendedor?.nombre || '', contacto_whatsapp: v.vendedor?.whatsapp || '', contacto_telefono: v.vendedor?.telefono || ''}); }
+  const vid = id || uuid();
+  let items = (v.fotos || []).map(p => ({path: p, url: API.photo(p)}));
+  const removed = [];
+  const years = Array.from({length: YEAR + 2 - 1950}, (_, i) => YEAR + 1 - i);
+  view(`<div class="wrap" style="padding-top:26px;padding-bottom:60px;max-width:900px"><a href="#/panel" class="small muted">← Mis anuncios</a><h1 style="font-size:36px;margin-top:10px">${isNew ? 'Publicar un auto' : 'Editar anuncio'}</h1>
+   <form class="box" id="vf"><h3>Fotos</h3><p class="muted small" style="margin-top:0">Hasta 15 fotos. La primera es la portada. Desde el celular puedes tomarlas en el momento.</p><div class="photos" id="ph"></div>
+   <input type="file" id="file" accept="image/*" multiple hidden>
+   <h3>Datos del auto</h3><div class="fgrid">
+    <label>Marca<select name="marca" required>${opts(MARCAS, v.marca, 'Elige la marca')}</select></label>
+    <label>Modelo<input name="modelo" required value="${esc(v.modelo)}" placeholder="Ej. Versa"></label>
+    <label>Versión<input name="version" value="${esc(v.version)}" placeholder="Ej. Advance"></label>
+    <label>Año<select name="anio" required>${opts(years, v.anio)}</select></label>
+    <label>Precio (MXN)<input name="precio" type="number" inputmode="numeric" min="0" step="500" required value="${esc(v.precio)}" placeholder="Ej. 239000"></label>
+    <label>Kilometraje<input name="kilometraje" type="number" inputmode="numeric" min="0" step="1" required value="${esc(v.kilometraje)}" placeholder="Ej. 45000"></label>
+    <label>Transmisión<select name="transmision">${opts(TRANS, v.transmision)}</select></label>
+    <label>Combustible<select name="combustible">${opts(COMB, v.combustible)}</select></label>
+    <label>Carrocería<select name="carroceria">${opts(CARR, v.carroceria)}</select></label>
+    <label>Color<select name="color">${opts(Object.keys(COLORES), v.color, 'Elige el color')}</select></label>
+    <label>Puertas<select name="puertas">${opts([2, 3, 4, 5], v.puertas, '—')}</select></label>
+    <label>Ubicación<input name="ubicacion" value="${esc(v.ubicacion)}" placeholder="Alcaldía o municipio"></label>
+    <label class="full">Descripción<textarea name="descripcion" maxlength="3000" placeholder="Estado del auto, servicios, dueños, factura, extras, si aceptas auto a cuenta…">${esc(v.descripcion)}</textarea></label>
+   </div><h3>Contacto para este auto</h3><p class="muted small" style="margin-top:0">Los compradores verán estos datos y te escribirán a este WhatsApp.</p><div class="fgrid">
+    <label>Nombre de quien atiende<input name="contacto_nombre" required value="${esc(v.contacto_nombre)}" placeholder="Ej. Juan Pérez"></label>
+    <label>WhatsApp (10 dígitos)<input name="contacto_whatsapp" type="tel" inputmode="numeric" required value="${esc(v.contacto_whatsapp)}" placeholder="55 1234 5678"></label>
+    <label>Teléfono para llamadas (opcional)<input name="contacto_telefono" type="tel" inputmode="numeric" value="${esc(v.contacto_telefono)}"></label>
+    <label>Estado del anuncio<select name="estado">${opts([['publicado', 'Publicado'], ['pausado', 'Pausado (oculto)'], ['vendido', 'Vendido']], v.estado)}</select></label>
+   </div><div class="err" id="verr"></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="save">${isNew ? 'Publicar auto' : 'Guardar cambios'}</button><a class="btn ghost" href="#/panel">Cancelar</a></div></form></div>`);
+  const ph = $('#ph'), file = $('#file');
+  const draw = () => {
+    ph.innerHTML = items.map((it, i) => `<div class="p"><img src="${esc(it.url)}" alt="Foto ${i + 1}"><button type="button" class="x" data-x="${i}" aria-label="Quitar foto">✕</button>${i ? `<button type="button" class="m" data-m="${i}">Hacer portada</button>` : '<span class="first">Portada</span>'}</div>`).join('') + (items.length < 15 ? `<div class="drop" id="drop" role="button" tabindex="0"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Agregar fotos</div>` : '');
+  };
+  draw();
+  const add = fs => { [...fs].filter(f => f.type.startsWith('image/')).slice(0, 15 - items.length).forEach(f => items.push({file: f, url: URL.createObjectURL(f)})); draw(); };
+  ph.onclick = e => {
+    const x = e.target.closest('[data-x]'), m = e.target.closest('[data-m]');
+    if (x) { const [it] = items.splice(+x.dataset.x, 1); if (it.path) removed.push(it.path); draw(); }
+    else if (m) { const [it] = items.splice(+m.dataset.m, 1); items.unshift(it); draw(); }
+    else if (e.target.closest('#drop')) file.click();
+  };
+  ph.onkeydown = e => { if (e.target.id === 'drop' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); file.click(); } };
+  ph.ondragover = e => e.preventDefault();
+  ph.ondrop = e => { e.preventDefault(); add(e.dataTransfer.files); };
+  file.onchange = () => { add(file.files); file.value = ''; };
+  $('#vf').onsubmit = async e => {
+    e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); const er = $('#verr'), btn = $('#save'); er.textContent = '';
+    if (digits(d.contacto_whatsapp).length !== 10) { er.textContent = 'Escribe el WhatsApp de contacto a 10 dígitos.'; return; }
+    if (d.contacto_telefono && digits(d.contacto_telefono).length !== 10) { er.textContent = 'El teléfono debe tener 10 dígitos.'; return; }
+    if (!items.length && !await confirmBox('Tu anuncio no tiene fotos. Los autos con fotos reciben muchos más mensajes. ¿Publicar así?', 'Publicar sin fotos')) return;
+    btn.disabled = true;
+    try {
+      const paths = [];
+      let n = 0, total = items.filter(i => i.file).length;
+      for (const it of items) {
+        if (it.file) { btn.textContent = `Subiendo fotos ${++n} de ${total}…`; it.path = await API.upload(vid, await shrink(it.file)); delete it.file; }
+        paths.push(it.path);
+      }
+      btn.textContent = 'Guardando…';
+      await API.save({id: vid, marca: d.marca, modelo: d.modelo.trim(), version: d.version.trim(), anio: +d.anio, precio: Math.round(+d.precio), kilometraje: Math.round(+d.kilometraje), transmision: d.transmision, combustible: d.combustible, carroceria: d.carroceria, color: d.color, puertas: d.puertas ? +d.puertas : null, ubicacion: d.ubicacion.trim(), descripcion: d.descripcion.trim(), fotos: paths, estado: d.estado, contacto_nombre: d.contacto_nombre.trim(), contacto_whatsapp: digits(d.contacto_whatsapp), contacto_telefono: digits(d.contacto_telefono)}, isNew);
+      if (removed.length) await API.removePhotos(removed).catch(() => {});
+      toast(isNew ? '¡Tu auto ya está publicado!' : 'Cambios guardados');
+      location.hash = '#/auto/' + vid;
+    } catch (x) { er.textContent = errMsg(x); btn.disabled = false; btn.textContent = isNew ? 'Publicar auto' : 'Guardar cambios'; }
+  };
+}
+
+/* ======================= RUTAS ======================= */
+async function route() {
+  const h = location.hash;
+  if (/^#(access_token|error|type=)/.test(h)) return; // lo procesa Supabase
+  const [path, qs] = h.replace(/^#\/?/, '').split('?');
+  const [r, arg] = path.split('/');
+  const params = new URLSearchParams(qs || '');
+  if (r !== 'autos') CAT = null;
+  document.title = N.nombre + ' | Autos seminuevos en CDMX';
+  $$('#nav a[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === r));
+  $('#nav').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false');
+  if (r !== 'autos') scrollTo({top: 0});
+  try {
+    if (!r) await home();
+    else if (r === 'autos') await catalog(params);
+    else if (r === 'auto') await detail(arg);
+    else if (r === 'vender') vender();
+    else if (r === 'contacto') contacto();
+    else if (['entrar', 'registro', 'recuperar', 'nueva-clave'].includes(r)) authPage(r);
+    else if (['panel', 'perfil', 'todos', 'vendedores'].includes(r)) await panel(r);
+    else if (r === 'publicar') await editor();
+    else if (r === 'editar') await editor(arg);
+    else await home();
+  } catch (e) { console.error(e); view(`<div class="narrow"><div class="empty">${esc(errMsg(e))}</div></div>`); }
+}
+
+$('#menuBtn').onclick = () => { const o = $('#nav').classList.toggle('open'); $('#menuBtn').setAttribute('aria-expanded', o); };
+$('#fSocial').innerHTML = [N.facebook && `<a href="${esc(N.facebook)}" target="_blank" rel="noopener">Facebook</a>`, N.instagram && `<a href="${esc(N.instagram)}" target="_blank" rel="noopener">Instagram</a>`].filter(Boolean).join('');
+$('#fAddr').textContent = N.direccion;
+$('#fContact').innerHTML = contactLine();
+$('#demoBar').hidden = !DEMO;
+window.addEventListener('hashchange', route);
+
+(async () => {
+  if (SB) {
+    SB.auth.onAuthStateChange((ev, s) => {
+      USER = s?.user || null;
+      if (ev === 'PASSWORD_RECOVERY') { setTimeout(() => location.hash = '#/nueva-clave', 0); }
+      else if (ev === 'SIGNED_IN' && /^#(access_token|type=)/.test(location.hash)) setTimeout(async () => { await refreshUser(); location.hash = '#/panel'; }, 0);
+    });
+  }
+  await refreshUser().catch(() => {});
+  route();
+})();
+}
+</script>
+</body>
+</html>
