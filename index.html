@@ -178,6 +178,28 @@ footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr
 footer b{color:#fff;display:block;margin-bottom:6px}
 footer a{color:#c9ccd4;text-decoration:none;display:block;padding:3px 0}footer span a{display:inline}#fSocial a{display:inline-block;margin-right:16px}#fAddr{display:block;margin-bottom:6px}
 
+#chatBtn{position:fixed;right:16px;bottom:16px;z-index:40;border-radius:999px;min-height:54px;padding:0 20px 0 16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#chat{position:fixed;right:16px;bottom:16px;z-index:45;width:min(400px,calc(100vw - 32px));height:min(620px,calc(100dvh - 32px));background:var(--card);color:var(--ink);border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
+#chat[hidden],#chatBtn[hidden]{display:none}
+#chat header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--red);color:#fff;position:static}
+#chat header b{flex:1;font-family:Archivo,Inter,sans-serif;font-size:17px}
+#chat header button{background:transparent;min-height:36px;padding:0 8px;font-size:20px}
+#chatLog{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.cm{max-width:88%;padding:9px 12px;border-radius:14px;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm.u{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
+.cm.a{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.cm.err{background:#fde2e0;color:#8f1a12}
+.ccar{display:flex;gap:10px;align-items:center;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;margin:6px 0;white-space:normal}
+.ccar img,.ccar svg{width:84px;height:60px;object-fit:cover;border-radius:7px;flex:none}
+.ccar b{display:block;font-size:14px}.ccar span{font-size:13px;color:var(--mute)}
+.cquick{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
+.cquick button{min-height:34px;padding:0 11px;font-size:13px;background:var(--soft);color:var(--ink);font-weight:500}
+#chatF{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+#chatF textarea{flex:1;resize:none;height:44px;min-height:44px!important;max-height:120px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:15px Inter,sans-serif}
+#chatF button{min-height:44px;padding:0 14px}
+.typing{display:inline-flex;gap:4px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:bl 1s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes bl{50%{opacity:.25}}
+.cnote{font-size:11.5px;color:var(--mute);text-align:center;padding:0 12px 8px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:500;z-index:50;display:none;max-width:90vw}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:40;padding:18px}
 .modal .box{max-width:420px;width:100%}
@@ -210,6 +232,11 @@ footer a{color:#c9ccd4;text-decoration:none;display:block;padding:3px 0}footer s
  </div>
 </footer>
 <div id="toast" role="status"></div>
+<button id="chatBtn" aria-controls="chat" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>¿Te ayudo a elegir?</button>
+<section id="chat" hidden aria-label="Asistente de compra"><header><b>Asistente de compra</b><button type="button" id="chatNew" title="Nueva conversación" aria-label="Nueva conversación">↺</button><button type="button" id="chatX" aria-label="Cerrar">✕</button></header>
+<div id="chatLog" aria-live="polite"></div><div class="cquick" id="chatQuick"></div>
+<form id="chatF"><textarea id="chatIn" rows="1" maxlength="1000" placeholder="Ej. Familiar, hasta $250,000" aria-label="Tu mensaje"></textarea><button aria-label="Enviar">Enviar</button></form>
+<div class="cnote">Asistente con inteligencia artificial. Confirma precio y disponibilidad con el vendedor.</div></section>
 <div id="modal"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
@@ -937,6 +964,61 @@ async function route() {
     else await home();
   } catch (e) { console.error(e); view(`<div class="narrow"><div class="empty">${esc(errMsg(e))}</div></div>`); }
 }
+
+/* ======================= ASISTENTE ======================= */
+const CHAT = {hist: [], cars: {}, busy: false};
+try { Object.assign(CHAT, JSON.parse(sessionStorage.getItem('avd-chat')) || {}); } catch {}
+const chatSave = () => { try { sessionStorage.setItem('avd-chat', JSON.stringify({hist: CHAT.hist.slice(-30), cars: CHAT.cars})); } catch {} };
+const CHAT_HOLA = `¡Hola! Soy el asistente de ${N.nombre}. Te ayudo a encontrar el auto ideal. ¿Cuál es tu presupuesto y para qué lo vas a usar?`;
+const CHAT_QUICK = ['Tengo hasta $200,000', 'Auto familiar', 'Para trabajar en plataforma', 'Camioneta para trabajo', 'Automático y que gaste poco'];
+function chatFmt(t) {
+  return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n*\[\[auto:([\w-]+)\]\]\n*/g, (m, id) => {
+    const c = CHAT.cars[id]; if (!c) return '';
+    return `<a class="ccar" href="#/auto/${esc(id)}">${c.foto ? `<img src="${esc(API.photo(c.foto))}" alt="" loading="lazy">` : carSvg(colorOf(c), c.carroceria)}<div><b>${esc(c.marca)} ${esc(c.modelo)} ${esc(c.anio)}</b><span>${money(c.precio)} · ${num(c.kilometraje)} km · ${esc(c.transmision || '')}</span></div></a>`;
+  });
+}
+function chatDraw(pending) {
+  const log = $('#chatLog');
+  log.innerHTML = `<div class="cm a">${esc(CHAT_HOLA)}</div>` + CHAT.hist.map(m => `<div class="cm ${m.role === 'user' ? 'u' : 'a'}${m.err ? ' err' : ''}">${m.role === 'user' ? esc(m.content) : chatFmt(m.content)}</div>`).join('') + (pending ? '<div class="cm a"><span class="typing"><i></i><i></i><i></i></span></div>' : '');
+  $('#chatQuick').innerHTML = CHAT.hist.length ? '' : CHAT_QUICK.map(q => `<button type="button">${esc(q)}</button>`).join('');
+  log.scrollTop = log.scrollHeight;
+}
+async function chatAsk(text) {
+  if (DEMO) {
+    await new Promise(r => setTimeout(r, 600));
+    const n = (() => { const m = text.replace(/,/g, '').match(/(\d+(?:\.\d+)?)\s*(mil|k)?/i); if (!m) return 0; let v = +m[1]; if (m[2] || v < 2000) v *= 1000; return v; })();
+    const f = {}; if (n >= 30000) f.pmax = n;
+    if (/famil|suv|camioneta/i.test(text)) f.carroceria = /pick|trabajo|carga/i.test(text) ? 'Pickup' : 'SUV';
+    if (/autom/i.test(text)) f.transmision = 'Automática';
+    if (!f.pmax && !f.carroceria && !f.transmision) return {texto: 'En la vista previa respondo con ejemplos sencillos. Cuéntame tu presupuesto (por ejemplo "hasta 250 mil") o qué tipo de auto buscas: familiar, camioneta de trabajo, automático…', autos: []};
+    const {rows} = await API.list(f, 'precio_desc', 0);
+    if (!rows.length) return {texto: 'Con eso no encontré autos en este momento. ¿Quieres que busquemos con un presupuesto un poco más alto?', autos: []};
+    const sel = rows.slice(0, 3);
+    return {texto: `Estas son mis sugerencias${f.pmax ? ' dentro de ' + money(f.pmax) : ''}:\n${sel.map(v => `[[auto:${v.id}]]`).join('\n')}\nÁbrelas para ver fotos y escribirle al vendedor por WhatsApp. (Vista previa: en el sitio real el asistente conversa con inteligencia artificial.)`, autos: sel.map(v => ({...v, foto: v.fotos?.[0] || null}))};
+  }
+  const {data, error} = await SB.functions.invoke('asistente', {body: {messages: CHAT.hist.filter(m => !m.err).map(({role, content}) => ({role, content}))}});
+  if (error) { let msg = 'No pude responder. Intenta de nuevo.'; try { msg = (await error.context.json()).error || msg; } catch {} throw new Error(msg); }
+  return data;
+}
+async function chatSend(text) {
+  text = text.trim(); if (!text || CHAT.busy) return;
+  CHAT.hist = CHAT.hist.filter(m => !m.err);
+  CHAT.hist.push({role: 'user', content: text}); CHAT.busy = true; chatDraw(true); chatSave();
+  try {
+    const r = await chatAsk(text);
+    (r.autos || []).forEach(c => CHAT.cars[c.id] = c);
+    CHAT.hist.push({role: 'assistant', content: r.texto || '…'});
+  } catch (e) { CHAT.hist.push({role: 'assistant', content: e.message || 'No pude responder. Intenta de nuevo.', err: true}); }
+  CHAT.busy = false; chatDraw(); chatSave();
+}
+const chatOpen = o => { $('#chat').hidden = !o; $('#chatBtn').hidden = o; $('#chatBtn').setAttribute('aria-expanded', o); if (o) { chatDraw(); $('#chatIn').focus(); } };
+$('#chatBtn').onclick = () => chatOpen(true);
+$('#chatX').onclick = () => chatOpen(false);
+$('#chatNew').onclick = () => { CHAT.hist = []; CHAT.cars = {}; chatSave(); chatDraw(); };
+$('#chatQuick').onclick = e => { const b = e.target.closest('button'); if (b) chatSend(b.textContent); };
+$('#chatF').onsubmit = e => { e.preventDefault(); const t = $('#chatIn').value; $('#chatIn').value = ''; chatSend(t); };
+$('#chatIn').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#chatF').requestSubmit(); } };
+$('#chatLog').onclick = e => { if (e.target.closest('.ccar') && innerWidth < 700) chatOpen(false); };
 
 $('#menuBtn').onclick = () => { const o = $('#nav').classList.toggle('open'); $('#menuBtn').setAttribute('aria-expanded', o); };
 $('#fSocial').innerHTML = [N.facebook && `<a href="${esc(N.facebook)}" target="_blank" rel="noopener">Facebook</a>`, N.instagram && `<a href="${esc(N.instagram)}" target="_blank" rel="noopener">Instagram</a>`].filter(Boolean).join('');
