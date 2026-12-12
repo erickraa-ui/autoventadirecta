@@ -8,6 +8,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const MODEL = "claude-opus-5-5";
 const LIMITE_IP_DIA = 60;       // mensajes por persona (IP) al día
 const LIMITE_TOTAL_DIA = 1500;  // tope global diario para controlar el gasto
+const TOPE_USD_MES = 45;        // tope de gasto mensual (~1,000 MXN con margen por tipo de cambio)
+// Precio por millón de tokens de claude-opus-5-5 (entrada, escritura de caché 5 min, lectura de caché, salida)
+const PRECIO = { input: 4, cacheWrite: 5, cacheRead: 0.2, output: 20 };
 const NEGOCIO = {
   nombre: "Autoventa Directa",
   direccion: "Av. Río San Joaquín 30, Col. Pensil, Miguel Hidalgo, Ciudad de México",
@@ -103,6 +106,8 @@ Deno.serve(async (req) => {
   if (usoErr) { console.error(usoErr); return json({ error: "El asistente no está disponible por ahora." }, 503); }
   if (uso.total > LIMITE_TOTAL_DIA) return json({ error: "El asistente está muy ocupado hoy. Escríbenos por WhatsApp o visítanos en el lote." }, 429);
   if (uso.ip > LIMITE_IP_DIA) return json({ error: "Llegaste al límite de mensajes de hoy. Escríbenos por WhatsApp o visítanos en el lote." }, 429);
+  const { data: gastado } = await admin.rpc("asistente_gasto_mes");
+  if (Number(gastado) >= TOPE_USD_MES) return json({ error: "El asistente no está disponible por ahora. Escríbenos por WhatsApp o visítanos en el lote." }, 429);
 
   try {
     const autos = await inventario();
@@ -122,7 +127,11 @@ Deno.serve(async (req) => {
       id: a.id, marca: a.marca, modelo: a.modelo, version: a.version, anio: a.anio, precio: a.precio, kilometraje: a.kilometraje,
       transmision: a.transmision, carroceria: a.carroceria, color: a.color, foto: a.fotos?.[0] || null,
     }));
-    console.log(JSON.stringify({ usage: resp.usage }));
+    const u: any = resp.usage || {};
+    const costo = ((u.input_tokens || 0) * PRECIO.input + (u.cache_creation_input_tokens || 0) * PRECIO.cacheWrite +
+      (u.cache_read_input_tokens || 0) * PRECIO.cacheRead + (u.output_tokens || 0) * PRECIO.output) / 1e6;
+    const { data: total } = await admin.rpc("asistente_sumar_gasto", { costo });
+    console.log(JSON.stringify({ usage: u, costo, total_mes: total }));
     return json({ texto, autos: tarjetas });
   } catch (e) {
     console.error(e);

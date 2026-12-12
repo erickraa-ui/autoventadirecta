@@ -20,3 +20,16 @@ begin
 end $$;
 revoke execute on function public.asistente_contar(text) from public, anon, authenticated;
 grant execute on function public.asistente_contar(text) to service_role;
+
+-- Tope de gasto mensual del asistente (la función lo consulta y suma el costo de cada respuesta).
+create table public.asistente_gasto (mes text primary key, usd numeric(10,4) not null default 0, mensajes int not null default 0);
+alter table public.asistente_gasto enable row level security;
+create or replace function public.asistente_gasto_mes() returns numeric language sql stable security definer set search_path = '' as $$
+  select coalesce((select usd from public.asistente_gasto where mes = to_char(now() at time zone 'America/Mexico_City', 'YYYY-MM')), 0); $$;
+create or replace function public.asistente_sumar_gasto(costo numeric) returns numeric language plpgsql security definer set search_path = '' as $$
+declare total numeric; begin
+  insert into public.asistente_gasto as g (mes, usd, mensajes) values (to_char(now() at time zone 'America/Mexico_City', 'YYYY-MM'), greatest(costo, 0), 1)
+    on conflict (mes) do update set usd = g.usd + greatest(costo, 0), mensajes = g.mensajes + 1 returning usd into total;
+  return total; end $$;
+revoke execute on function public.asistente_gasto_mes(), public.asistente_sumar_gasto(numeric) from public, anon, authenticated;
+grant execute on function public.asistente_gasto_mes(), public.asistente_sumar_gasto(numeric) to service_role;
