@@ -8,7 +8,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const MODEL = "claude-opus-5-5";
 const LIMITE_IP_DIA = 60;       // mensajes por persona (IP) al día
 const LIMITE_TOTAL_DIA = 1500;  // tope global diario para controlar el gasto
-const TOPE_USD_MES = 45;        // tope de gasto mensual (~1,000 MXN con margen por tipo de cambio)
+const TOPE_USD_MES = 40;        // tope de gasto mensual acordado con el dueño (40 USD)
 // Precio por millón de tokens de claude-opus-5-5 (entrada, escritura de caché 5 min, lectura de caché, salida)
 const PRECIO = { input: 4, cacheWrite: 5, cacheRead: 0.2, output: 20 };
 const NEGOCIO = {
