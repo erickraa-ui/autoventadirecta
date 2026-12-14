@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Autoventa Directa</title>
 <meta name="claude:search" content="Sitio web de un lote de autos seminuevos en la Ciudad de México. Los visitantes buscan autos con filtros de marca, año, precio, kilometraje y tipo, ven fotos y contactan por WhatsApp; los anunciantes crean su cuenta y publican sus vehículos. Diseño blanco con rojo, estilo de portal de clasificados de autos.">
-<meta name="description" content="Compra y vende autos seminuevos en la Ciudad de México. Busca por marca, año, precio y kilometraje, o publica tu auto gratis.">
+<meta name="description" content="Más de 20 años vendiendo autos seminuevos en la Ciudad de México. Más de 20 vendedores en un solo lugar, autos certificados y opciones de financiamiento.">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -98,6 +98,17 @@ section.band{padding:54px 0}
 .sell .btn{background:#fff;color:var(--red)}
 @media(max-width:860px){.sell .wrap,.steps{grid-template-columns:minmax(0,1fr)}}
 
+.trust{background:var(--dark);color:#fff;border-top:1px solid rgba(255,255,255,.08)}
+.trust .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-top:22px;padding-bottom:22px}
+.trust div{display:flex;flex-direction:column}.trust b{font:800 clamp(22px,3vw,30px) Archivo,sans-serif;color:#fff}.trust span{color:#c9ccd4;font-size:14px}
+@media(max-width:700px){.trust .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:900px){.why{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.why{grid-template-columns:minmax(0,1fr)}}
+.why>div{background:var(--soft);border-radius:14px;padding:22px}
+.why svg{width:34px;height:34px;color:var(--red2);margin-bottom:10px}
+.why b{display:block;font:800 19px Archivo,sans-serif;margin-bottom:4px}
+.why p{margin:0;color:var(--mute)}
+.respaldo{background:var(--soft);border-radius:12px;padding:14px 16px;font-size:14.5px}
+.respaldo b{display:block;margin-bottom:4px}.respaldo ul{margin:0;padding-left:18px}
 .visit{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 .visit>div{background:var(--soft);border-radius:14px;padding:20px}
 .visit b{display:block;font:800 18px Archivo,sans-serif;margin-bottom:4px}
@@ -226,7 +237,7 @@ footer a{color:#c9ccd4;text-decoration:none;display:block;padding:3px 0}footer s
 <footer>
  <div class="wrap">
   <div><img src="logo.png" alt="Autoventa Directa" style="height:56px;width:auto;margin-bottom:10px"><span id="fAddr"></span><span id="fSocial"></span></div>
-  <div><b>Explorar</b><a href="#/autos">Todos los autos</a><a href="#/autos?carroceria=SUV">Camionetas SUV</a><a href="#/autos?carroceria=Pickup">Pickups</a><a href="#/autos?pmax=200000">Menos de $200,000</a></div>
+  <div><b>Explorar</b><a href="#/autos">Todos los autos</a><a href="#/autos?carroceria=SUV">Camionetas SUV</a><a href="#/autos?carroceria=Pickup">Pickups</a><a href="#/contacto">Por qué comprar aquí</a></div>
   <div><b>Anunciantes</b><a href="#/registro">Crear cuenta</a><a href="#/entrar">Entrar</a><a href="#/panel">Mis anuncios</a></div>
   <div><b>Contacto</b><span id="fContact"></span></div>
  </div>
@@ -520,14 +531,15 @@ const KM_STEPS = [20000, 40000, 60000, 80000, 100000, 150000];
 
 async function home() {
   view(`<section class="hero"><div class="wrap">
-   <div><h1>Tu próximo auto está en la Ciudad de México</h1>
-   <p>Más de 20 años comprando, vendiendo y cambiando autos. Seminuevos de nuestro lote y de vendedores particulares. Busca por marca, precio y tipo, y escríbele directo al vendedor por WhatsApp.</p>
+   <div><h1>Tu próximo auto, con el respaldo de más de 20 años</h1>
+   <p>Más de 20 vendedores en un solo lugar, autos certificados y opciones de financiamiento. Busca por marca, precio y tipo, y escríbele directo al vendedor por WhatsApp.</p>
    <form class="qs" id="qs"><select name="marca" aria-label="Marca">${opts(MARCAS.filter(m => m !== 'Otra'), '', 'Todas las marcas')}</select>
    <select name="pmax" aria-label="Precio máximo">${opts(PRICE_STEPS.map(p => [p, 'Hasta ' + money(p)]), '', 'Cualquier precio')}</select>
    <select name="carroceria" aria-label="Tipo">${opts(CARR, '', 'Todos los tipos')}</select><button>Buscar</button></form></div>
-   <div class="art"><img src="img/lote.jpg" alt="Autos seminuevos en el lote de ${esc(N.nombre)}" width="1500" height="1125"></div></div></section>
+   <div class="art"><img src="img/lote.jpg" alt="Autos seminuevos en el lote de ${esc(N.nombre)}" width="1500" height="1125"></div></div></section>${trustBar()}
    <section class="band"><div class="wrap"><div class="head"><h2>Recién llegados</h2><a class="btn ghost sm" href="#/autos">Ver todos</a></div><div class="grid" id="latest"><div class="loading">Cargando autos…</div></div></div></section>
    <section class="band" style="padding-top:0"><div class="wrap"><div class="head"><h2>Busca por tipo</h2></div><div class="types">${['Sedán','Hatchback','SUV','Pickup','Van','Coupé'].map(t => `<a href="#/autos?carroceria=${encodeURIComponent(t)}">${carSvg('#7d838e', t, false)}${esc(t)}</a>`).join('')}</div></div></section>
+   ${whyBlock()}
    <section class="band sell"><div class="wrap"><div><h2>¿Quieres vender tu auto?</h2><p>Déjanos sus datos y unas fotos. Nuestros asesores lo revisan y te contactan por WhatsApp con una oferta. Sin crear cuenta y sin compromiso.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#/vender">Recibir una oferta</a><a class="btn ghost light" href="#/registro">Prefiero publicarlo yo</a></div></div>
    <div class="steps"><div><b>Cuéntanos de tu auto</b>Marca, modelo, año, kilometraje y fotos, en 2 minutos.</div><div><b>Lo revisamos</b>Un asesor de ${esc(N.nombre)} toma tu solicitud.</div><div><b>Te contactamos</b>Recibes la oferta por WhatsApp y acuerdan la revisión.</div></div></div></section>
    ${visitBlock()}`);
@@ -535,6 +547,25 @@ async function home() {
   try { const {rows} = await API.list({}, 'recientes', 0); $('#latest') && ($('#latest').innerHTML = rows.slice(0, 8).map(card).join('') || '<div class="empty">Aún no hay autos publicados. <a href="#/registro">Publica el primero</a>.</div>'); }
   catch (e) { $('#latest') && ($('#latest').innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`); }
 }
+
+const ICO = {
+  anios: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M8.5 12.5 7 21l5-3 5 3-1.5-8.5"/></svg>',
+  gente: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.7.2 4.5 2 5 5.4"/></svg>',
+  cert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4 6v6c0 4.6 3.3 8.3 8 9.5 4.7-1.2 8-4.9 8-9.5V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>',
+  credito: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',
+  cambio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
+  trato: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'
+};
+const VENTAJAS = [
+  ['anios', 'Más de 20 años en el mercado', 'Dos décadas comprando y vendiendo autos en la Ciudad de México. Aquí no estás tratando con un desconocido.'],
+  ['gente', 'Más de 20 vendedores en un solo lugar', 'Compara muchas marcas, modelos y precios en una sola visita, sin recorrer media ciudad.'],
+  ['cert', 'Autos certificados', 'Compra con la tranquilidad de un auto revisado y con papeles en orden.'],
+  ['credito', 'Opciones de financiamiento', 'Te ayudamos a encontrar un plan de pagos que se ajuste a tu presupuesto.'],
+  ['cambio', 'Recibimos tu auto a cuenta', 'Deja tu auto actual como parte del pago del siguiente.'],
+  ['trato', 'Trato directo y sin vueltas', 'Escríbele al vendedor por WhatsApp, agenda tu visita y prueba el auto en el lote.']
+];
+const trustBar = () => `<section class="trust"><div class="wrap"><div><b>+20 años</b><span>en el mercado de autos</span></div><div><b>+20 vendedores</b><span>en un solo lugar</span></div><div><b>Certificados</b><span>autos revisados</span></div><div><b>Financiamiento</b><span>planes a tu medida</span></div></div></section>`;
+const whyBlock = (title = `¿Por qué comprar en ${N.nombre}?`) => `<section class="band"><div class="wrap"><div class="head"><h2>${esc(title)}</h2></div><div class="why">${VENTAJAS.map(([i, t, d]) => `<div>${ICO[i]}<b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div></div></section>`;
 
 function contactLine() {
   return [N.whatsapp && `WhatsApp: ${esc(fmtTel(N.whatsapp))}`, N.telefono && `Tel. <a href="tel:+52${digits(N.telefono)}">${esc(fmtTel(N.telefono))}</a>`, N.correo && esc(N.correo)].filter(Boolean).join('<br>') || 'Teléfono y WhatsApp próximamente.';
@@ -622,6 +653,7 @@ async function detail(id) {
     ${tel ? `<a class="btn dark" href="tel:+52${tel}">Llamar al ${esc(tel.replace(/(\d{2})(\d{4})(\d{4})/, '$1 $2 $3'))}</a>` : ''}
     ${!wa && !tel ? '<p class="muted small" style="margin:0">El vendedor aún no agregó teléfono.</p>' : ''}
     <button class="ghost" id="share">Copiar enlace del anuncio</button></div>
+   <div class="respaldo"><b>Compra con el respaldo de ${esc(N.nombre)}</b><ul><li>Más de 20 años en el mercado</li><li>Opciones de financiamiento</li><li>Recibimos tu auto a cuenta</li></ul></div>
    <p class="muted small">Recomendación: revisa el auto en persona, verifica la factura y el REPUVE antes de pagar.</p></aside><div class="dw"><h2 style="margin-top:26px">Descripción</h2><p class="desc">${esc(v.descripcion || 'El vendedor no agregó descripción.')}</p></div></div>
    <section class="band" style="padding-top:0"><div class="wrap"><div class="head"><h2>Autos similares</h2></div><div class="grid" id="sim"></div></div></section>`);
   const sl = $('#slides'), go = i => { const n = sl.children.length; i = (i + n) % n; sl.scrollTo({left: sl.clientWidth * i, behavior: 'smooth'}); };
@@ -696,7 +728,7 @@ function vender() {
   };
 }
 function contacto() {
-  view(`<section class="band" style="background:linear-gradient(90deg,rgba(13,13,15,.92),rgba(13,13,15,.55)),url(img/lote2.jpg) center/cover;color:#fff;padding:90px 0"><div class="wrap"><h1>Somos ${esc(N.nombre)}</h1><p style="max-width:640px;color:#c9ccd4;font-size:18px">Mercado de autos en la Ciudad de México con más de 20 años de experiencia. Compra, venta, cambio y consignación de autos seminuevos, con trato directo.</p></div></section><section class="band" style="padding-bottom:0"><div class="wrap split"><img src="img/crv.jpg" alt="Camioneta negra en el lote" loading="lazy"><div><h2>Lo que hacemos</h2><div class="visit"><div><b>Compra</b>Elige entre los autos de nuestro lote y de vendedores particulares.</div><div><b>Venta y consignación</b>Deja tu auto con nosotros o publícalo tú mismo en el sitio.</div><div><b>Cambio</b>Recibimos tu auto a cuenta del siguiente.</div></div></div></div></section>${visitBlock()}`);
+  view(`<section class="band" style="background:linear-gradient(90deg,rgba(13,13,15,.92),rgba(13,13,15,.55)),url(img/lote2.jpg) center/cover;color:#fff;padding:90px 0"><div class="wrap"><h1>Somos ${esc(N.nombre)}</h1><p style="max-width:640px;color:#c9ccd4;font-size:18px">Mercado de autos en la Ciudad de México con más de 20 años de experiencia. Más de 20 vendedores en un solo lugar, autos certificados y opciones de financiamiento, con trato directo.</p></div></section>${trustBar()}${whyBlock('Las ventajas de comprar con nosotros')}<section class="band" style="padding-bottom:0"><div class="wrap split"><img src="img/crv.jpg" alt="Camioneta negra en el lote" loading="lazy"><div><h2>Lo que hacemos</h2><div class="visit"><div><b>Compra</b>Elige entre los autos de nuestro lote y de vendedores particulares.</div><div><b>Venta y consignación</b>Deja tu auto con nosotros o publícalo tú mismo en el sitio.</div><div><b>Cambio</b>Recibimos tu auto a cuenta del siguiente.</div></div></div></div></section>${visitBlock()}`);
 }
 
 /* ----- cuentas ----- */
@@ -970,7 +1002,7 @@ const CHAT = {hist: [], cars: {}, busy: false};
 try { Object.assign(CHAT, JSON.parse(sessionStorage.getItem('avd-chat')) || {}); } catch {}
 const chatSave = () => { try { sessionStorage.setItem('avd-chat', JSON.stringify({hist: CHAT.hist.slice(-30), cars: CHAT.cars})); } catch {} };
 const CHAT_HOLA = `¡Hola! Soy el asistente de ${N.nombre}. Te ayudo a encontrar el auto ideal. ¿Cuál es tu presupuesto y para qué lo vas a usar?`;
-const CHAT_QUICK = ['Tengo hasta $200,000', 'Auto familiar', 'Para trabajar en plataforma', 'Camioneta para trabajo', 'Automático y que gaste poco'];
+const CHAT_QUICK = ['¿Tienen financiamiento?', 'Auto familiar', 'Para trabajar en plataforma', 'Camioneta para trabajo', 'Automático y que gaste poco'];
 function chatFmt(t) {
   return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n*\[\[auto:([\w-]+)\]\]\n*/g, (m, id) => {
     const c = CHAT.cars[id]; if (!c) return '';
