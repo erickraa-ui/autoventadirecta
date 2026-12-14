@@ -113,11 +113,71 @@ section.band{padding:54px 0}
 .visit>div{background:var(--soft);border-radius:14px;padding:20px}
 .visit b{display:block;font:800 18px Archivo,sans-serif;margin-bottom:4px}
 
+/* ux v2 */
+.card{position:relative}
+.card>a{display:flex;flex-direction:column;flex:1;text-decoration:none;color:inherit}
+.fav{position:absolute;top:8px;right:8px;z-index:2;width:40px;min-height:40px;padding:0;border-radius:50%;background:rgba(255,255,255,.92);color:#121317;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.fav svg{width:21px;height:21px}.fav.on{color:#d7261e}.fav.on svg path{fill:currentColor}
+.fav.inline{position:static;background:var(--soft);box-shadow:none;color:var(--ink);flex:none}
+.pc{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px}
+.dots{display:flex;flex-wrap:wrap;gap:2px 0;font-size:14px;color:var(--mute)}.dots span+span:before{content:"·";margin:0 7px}
+.loc{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--mute)}
+.card.sk .ph,.card.sk i{background:linear-gradient(90deg,var(--soft) 0%,var(--line) 50%,var(--soft) 100%);background-size:200% 100%;animation:sh 1.2s infinite linear}
+.card.sk i{display:block;height:13px;border-radius:6px;margin:6px 0}.card.sk i:nth-child(1){width:70%;height:18px}.card.sk i:nth-child(2){width:45%}.card.sk i:nth-child(3){width:35%;height:22px;margin-top:14px}
+@keyframes sh{to{background-position:-200% 0}}
+.hsearch{flex:1;max-width:380px;margin-left:10px;position:relative}
+.hsearch input{min-height:42px;padding-left:38px;border-radius:999px;background:var(--soft);border-color:transparent}
+.hsearch svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.favlink{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;text-decoration:none;flex:none}
+.favlink:hover{background:var(--soft)}.favlink b[hidden]{display:none}.favlink svg{width:23px;height:23px}
+.favlink b{position:absolute;top:1px;right:0;background:#d7261e;color:#fff;font-size:11px;min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+@media(max-width:860px){.hsearch{display:none}.favlink{margin-left:auto}#menuBtn{margin-left:0}}
+.pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px;padding-bottom:2px}.pills::-webkit-scrollbar{display:none}
+.pills button,.pills a{flex:none;min-height:38px;padding:0 15px;border-radius:999px;font-size:14px;font-weight:600;background:var(--soft);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.pills button.on{background:var(--ink);color:var(--bg)}
+.act{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.act:empty{display:none}
+.act button{min-height:32px;padding:0 10px;font-size:13px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:500}
+.act button.clear{background:transparent;color:var(--red2);text-decoration:underline}
+#fOpen{display:none}.fhead,.ffoot{display:none}
+@media(max-width:860px){
+ #fOpen{display:inline-flex}
+ .cat .filters{display:none;position:fixed;inset:0;height:100vh;height:100dvh;z-index:60;border-radius:0;max-height:none;padding:0;background:var(--bg);flex-direction:column}
+ .cat .filters.open{display:flex}
+ .cat .filters form{flex:1;min-height:0;overflow:auto;padding:16px 18px}
+ .fhead{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line)}
+ .fhead b{font:800 20px Archivo,sans-serif}.fhead button{background:transparent;color:var(--ink);font-size:22px;padding:0 8px}
+ .ffoot{display:flex;gap:10px;padding:12px 18px;border-top:1px solid var(--line)}.ffoot button{flex:1}
+ #clr{display:none}
+}
+.crumbs{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px}.crumbs a{color:var(--mute);text-decoration:none}.crumbs a:hover{text-decoration:underline}
+.hl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hl div{background:var(--soft);border-radius:12px;padding:10px 8px;text-align:center;font-size:13px;color:var(--mute)}
+.hl b{display:block;color:var(--ink);font-size:15px}
+@media(max-width:420px){.hl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cta2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.cta2 .btn{font-size:14px;padding:0 10px}
+.gcount{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;pointer-events:none}
+.gfull{position:absolute;right:10px;bottom:10px;min-height:38px;padding:0 12px;font-size:13px;background:rgba(0,0,0,.6);border-radius:999px}
+.gal.full{position:fixed;inset:0;z-index:70;background:#000;display:flex;align-items:center}
+.gal.full .slides{border-radius:0;background:#000;width:100%;height:100%}
+.gal.full .slides>*{aspect-ratio:auto;height:100%}.gal.full .slides img{object-fit:contain}
+.gclose{display:none}.gal.full .gclose{display:inline-flex;position:absolute;top:12px;right:12px;z-index:2;background:rgba(255,255,255,.15);border-radius:50%;width:46px;padding:0;font-size:20px}
+.gal.full .gfull{display:none}
+.ctabar{display:none}
+@media(max-width:860px){
+ .ctabar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:35;gap:8px;align-items:center;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+ .ctabar .p{flex:1;font:800 19px Archivo,sans-serif;line-height:1.1}.ctabar .p span{display:block;font:500 12px Inter,sans-serif;color:var(--mute)}
+ .ctabar .btn{min-height:44px;padding:0 14px}
+ body.has-ctabar #chatBtn{bottom:84px}
+ body.has-ctabar footer{padding-bottom:80px}
+}
+.brands{display:flex;flex-wrap:wrap;gap:10px}
+.brands a{text-decoration:none;padding:12px 18px;border-radius:12px;background:var(--soft);font-weight:700;font-family:Archivo,Inter,sans-serif}
+.brands a:hover{background:var(--line)}
+
 /* catalog */
 .cat{display:grid;grid-template-columns:270px minmax(0,1fr);gap:26px;padding-top:26px;padding-bottom:50px}
 .filters{background:var(--soft);border-radius:14px;padding:16px;align-self:start;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto}
-.filters summary{font:800 18px Archivo,sans-serif;cursor:pointer;list-style:none;margin-bottom:10px}
-.filters summary::-webkit-details-marker{display:none}
+.filters h3.dsk{font:800 18px Archivo,sans-serif}@media(max-width:860px){.filters h3.dsk{display:none}}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 12px}
 .chips button{min-height:36px;padding:0 11px;font-size:14px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
@@ -125,7 +185,7 @@ section.band{padding:54px 0}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .bar select{width:auto}
 .pager{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:24px}
-@media(max-width:860px){.cat{grid-template-columns:minmax(0,1fr)}.filters{position:static}.filters:not([open]) summary{margin:0}}
+@media(max-width:860px){.cat{grid-template-columns:minmax(0,1fr)}}
 .empty{background:var(--soft);border-radius:14px;padding:34px;text-align:center}
 
 /* detail */
@@ -224,11 +284,13 @@ footer a{color:#c9ccd4;text-decoration:none;display:block;padding:3px 0}footer s
 <header class="top">
  <div class="wrap">
   <a class="logo" href="#/"><img src="logo.png" alt="Autoventa Directa, mercado de autos" width="130" height="48" id="brand"></a>
+  <form class="hsearch" id="hs" role="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" name="q" placeholder="Busca marca o modelo" aria-label="Buscar autos"></form>
+  <a href="#/favoritos" class="favlink" id="favLink" aria-label="Mis favoritos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" stroke-linejoin="round"/></svg><b id="favN" hidden></b></a>
   <button id="menuBtn" aria-label="Menú" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <nav class="nav" id="nav">
    <a href="#/autos" data-r="autos">Comprar</a>
    <a href="#/vender" data-r="vender">Vender mi auto</a>
-   <a href="#/contacto" data-r="contacto">Contacto</a>
+   <a href="#/contacto" data-r="contacto">Nosotros</a>
    <a href="#/entrar" class="btn" id="acct">Entrar</a>
   </nav>
  </div>
@@ -517,14 +579,28 @@ const errMsg = e => ERRS[e?.message] || (/rate limit/i.test(e?.message) ? 'Demas
 const app = $('#app');
 const view = html => { app.innerHTML = html; };
 
+const HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" stroke-linejoin="round"/></svg>';
+const PIN = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+let FAV; try { FAV = new Set(JSON.parse(localStorage.getItem('avd-fav')) || []); } catch { FAV = new Set(); }
+const favCount = () => { const n = $('#favN'); if (n) { n.textContent = FAV.size; n.hidden = !FAV.size; } };
+const favBtn = (id, cls = '') => `<button type="button" class="fav ${cls}${FAV.has(id) ? ' on' : ''}" data-fav="${esc(id)}" aria-pressed="${FAV.has(id)}" aria-label="Guardar en favoritos">${HEART}</button>`;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-fav]'); if (!b) return;
+  e.preventDefault(); const id = b.dataset.fav, on = !FAV.has(id);
+  on ? FAV.add(id) : FAV.delete(id);
+  try { localStorage.setItem('avd-fav', JSON.stringify([...FAV])); } catch {}
+  $$(`[data-fav="${CSS.escape(id)}"]`).forEach(x => { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+  favCount(); toast(on ? 'Guardado en tus favoritos' : 'Quitado de favoritos');
+});
 function card(v) {
-  const f = v.fotos?.[0];
-  return `<a class="card" href="#/auto/${esc(v.id)}">
-   <div class="ph">${f ? `<img src="${esc(API.photo(f))}" alt="${esc(title(v))}" loading="lazy">` : carSvg(colorOf(v), v.carroceria)}${v.estado === 'vendido' ? '<span class="tag sold">Vendido</span>' : v.destacado ? '<span class="tag">Destacado</span>' : ''}</div>
-   <div class="bd"><h3>${esc(title(v))}</h3><div class="muted small">${esc(v.version)}</div>
-   <div class="meta"><span>${esc(v.anio)}</span><span>${num(v.kilometraje)} km</span><span>${esc(v.transmision)}</span></div>
-   <div class="price">${money(v.precio)}</div>${v.ubicacion ? `<div class="meta"><span>${esc(v.ubicacion)}</span></div>` : ''}</div></a>`;
+  const f = v.fotos?.[0], n = v.fotos?.length || 0;
+  return `<article class="card"><a href="#/auto/${esc(v.id)}">
+   <div class="ph">${f ? `<img src="${esc(API.photo(f))}" alt="${esc(title(v))}" loading="lazy">` : carSvg(colorOf(v), v.carroceria)}${v.estado === 'vendido' ? '<span class="tag sold">Vendido</span>' : v.destacado ? '<span class="tag">Destacado</span>' : ''}${n > 1 ? `<span class="pc">${n} fotos</span>` : ''}</div>
+   <div class="bd"><h3>${esc(title(v))}</h3><div class="muted small">${esc(v.version || '')}</div>
+   <div class="dots"><span>${esc(v.anio)}</span><span>${num(v.kilometraje)} km</span><span>${esc(v.transmision)}</span></div>
+   <div class="price">${money(v.precio)}</div>${v.ubicacion ? `<div class="loc">${PIN}${esc(v.ubicacion)}</div>` : ''}</div></a>${favBtn(v.id)}</article>`;
 }
+const skel = n => Array(n).fill('<div class="card sk" aria-hidden="true"><div class="ph"></div><div class="bd"><i></i><i></i><i></i></div></div>').join('');
 
 const PRICE_STEPS = [100000, 150000, 200000, 250000, 300000, 400000, 500000, 700000, 1000000];
 const KM_STEPS = [20000, 40000, 60000, 80000, 100000, 150000];
@@ -537,13 +613,15 @@ async function home() {
    <select name="pmax" aria-label="Precio máximo">${opts(PRICE_STEPS.map(p => [p, 'Hasta ' + money(p)]), '', 'Cualquier precio')}</select>
    <select name="carroceria" aria-label="Tipo">${opts(CARR, '', 'Todos los tipos')}</select><button>Buscar</button></form></div>
    <div class="art"><img src="img/lote.jpg" alt="Autos seminuevos en el lote de ${esc(N.nombre)}" width="1500" height="1125"></div></div></section>${trustBar()}
-   <section class="band"><div class="wrap"><div class="head"><h2>Recién llegados</h2><a class="btn ghost sm" href="#/autos">Ver todos</a></div><div class="grid" id="latest"><div class="loading">Cargando autos…</div></div></div></section>
+   <section class="band"><div class="wrap"><div class="head"><h2>Recién llegados</h2><a class="btn ghost sm" href="#/autos">Ver todos</a></div><div class="grid" id="latest">${skel(4)}</div></div></section>
    <section class="band" style="padding-top:0"><div class="wrap"><div class="head"><h2>Busca por tipo</h2></div><div class="types">${['Sedán','Hatchback','SUV','Pickup','Van','Coupé'].map(t => `<a href="#/autos?carroceria=${encodeURIComponent(t)}">${carSvg('#7d838e', t, false)}${esc(t)}</a>`).join('')}</div></div></section>
+   <section class="band" style="padding-top:0" id="brandsSec" hidden><div class="wrap"><div class="head"><h2>Explora por marca</h2></div><div class="brands" id="brands"></div></div></section>
    ${whyBlock()}
    <section class="band sell"><div class="wrap"><div><h2>¿Quieres vender tu auto?</h2><p>Déjanos sus datos y unas fotos. Nuestros asesores lo revisan y te contactan por WhatsApp con una oferta. Sin crear cuenta y sin compromiso.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#/vender">Recibir una oferta</a><a class="btn ghost light" href="#/registro">Prefiero publicarlo yo</a></div></div>
    <div class="steps"><div><b>Cuéntanos de tu auto</b>Marca, modelo, año, kilometraje y fotos, en 2 minutos.</div><div><b>Lo revisamos</b>Un asesor de ${esc(N.nombre)} toma tu solicitud.</div><div><b>Te contactamos</b>Recibes la oferta por WhatsApp y acuerdan la revisión.</div></div></div></section>
    ${visitBlock()}`);
   $('#qs').onsubmit = e => { e.preventDefault(); const p = new URLSearchParams([...new FormData(e.target)].filter(([, v]) => v)); location.hash = '#/autos' + (p.toString() ? '?' + p : ''); };
+  API.marcas().then(ms => { if (ms.length && $('#brands')) { $('#brands').innerHTML = ms.map(m => `<a href="#/autos?marca=${encodeURIComponent(m)}">${esc(m)}</a>`).join(''); $('#brandsSec').hidden = false; } }).catch(() => {});
   try { const {rows} = await API.list({}, 'recientes', 0); $('#latest') && ($('#latest').innerHTML = rows.slice(0, 8).map(card).join('') || '<div class="empty">Aún no hay autos publicados. <a href="#/registro">Publica el primero</a>.</div>'); }
   catch (e) { $('#latest') && ($('#latest').innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`); }
 }
@@ -585,7 +663,7 @@ async function catalog(params) {
   const sort = params.get('orden') || 'recientes', page = Math.max(0, (+params.get('p') || 1) - 1);
   if (!CAT || !$('#cat')) {
     const years = Array.from({length: YEAR + 2 - 1990}, (_, i) => YEAR + 1 - i);
-    view(`<div class="wrap cat" id="cat"><details class="filters" id="fbox" open><summary>Filtros</summary><form id="ff">
+    view(`<div class="wrap cat" id="cat"><aside class="filters" id="fbox" aria-label="Filtros"><div class="fhead"><b>Filtros</b><button type="button" id="fClose" aria-label="Cerrar filtros">✕</button></div><form id="ff"><h3 class="dsk" style="margin-top:0">Filtros</h3>
      <label>Buscar<input name="q" type="search" placeholder="Ej. Jetta, CR-V, Lobo" value="${esc(f.q)}"></label>
      <label>Marca<select name="marca" id="fMarca">${opts(MARCAS, f.marca, 'Todas')}</select></label>
      <label>Modelo<input name="modelo" value="${esc(f.modelo)}" placeholder="Ej. Versa"></label>
@@ -596,10 +674,12 @@ async function catalog(params) {
      <div class="small" style="font-weight:600">Transmisión</div><div class="chips" data-k="transmision">${['', ...TRANS].map(t => `<button type="button" data-v="${esc(t)}" class="${t === f.transmision ? 'on' : ''}">${esc(t || 'Todas')}</button>`).join('')}</div>
      <label>Combustible<select name="combustible">${opts(COMB, f.combustible, 'Todos')}</select></label>
      <input type="hidden" name="transmision" value="${esc(f.transmision)}">
-     <button type="button" class="ghost" id="clr" style="width:100%">Limpiar filtros</button></form></details>
-     <div><div class="bar"><div id="count" class="muted">Buscando…</div><select id="sort" aria-label="Ordenar">${opts(Object.entries(SORTS).map(([k, [t]]) => [k, t]), sort)}</select></div><div class="grid" id="res"></div><div class="pager" id="pager"></div></div></div>`);
+     <button type="button" class="ghost" id="clr" style="width:100%">Limpiar filtros</button></form><div class="ffoot"><button type="button" class="ghost" id="clr2">Limpiar</button><button type="button" id="fSee">Ver autos</button></div></aside>
+     <div><h1 style="font-size:clamp(28px,4vw,38px);margin:0 0 12px">Autos seminuevos en venta</h1><div class="pills" id="tpills">${['', 'SUV', 'Sedán', 'Pickup', 'Hatchback', 'Van', 'Coupé'].map(t => `<button type="button" data-t="${esc(t)}">${esc(t || 'Todos')}</button>`).join('')}</div>
+     <div class="act" id="act"></div><div class="bar"><div style="display:flex;gap:10px;align-items:center"><button type="button" class="ghost sm" id="fOpen">Filtros</button><div id="count" class="muted">Buscando…</div></div><select id="sort" aria-label="Ordenar">${opts(Object.entries(SORTS).map(([k, [t]]) => [k, t]), sort)}</select></div><div class="grid" id="res"></div><div class="pager" id="pager"></div></div></div>`);
     CAT = true;
-    if (matchMedia('(max-width:860px)').matches) $('#fbox').open = false;
+    const fbox = $('#fbox'), fOpen = o => { fbox.classList.toggle('open', o); document.body.style.overflow = o ? 'hidden' : ''; };
+    $('#fOpen').onclick = () => fOpen(true); $('#fClose').onclick = $('#fSee').onclick = () => fOpen(false);
     const form = $('#ff');
     const push = (keepPage) => {
       const p = new URLSearchParams([...new FormData(form)].filter(([, v]) => String(v).trim()));
@@ -612,14 +692,24 @@ async function catalog(params) {
     form.onsubmit = e => e.preventDefault();
     $('#sort').onchange = () => push();
     $$('.chips button', form).forEach(b => b.onclick = () => { $$('.chips button', form).forEach(x => x.classList.toggle('on', x === b)); form.transmision.value = b.dataset.v; push(); });
+    $('#clr2').onclick = () => $('#clr').click();
+    $('#tpills').onclick = e => { const b = e.target.closest('button'); if (!b) return; form.carroceria.value = b.dataset.t; push(); };
+    $('#act').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k === '*') return $('#clr').click(); form[b.dataset.k].value = ''; if (b.dataset.k === 'transmision') $$('.chips button', form).forEach((x, i) => x.classList.toggle('on', !i)); push(); };
     $('#clr').onclick = () => { form.reset(); $$('input', form).forEach(i => i.value = ''); $$('select', form).forEach(s => s.value = ''); $$('.chips button', form).forEach((x, i) => x.classList.toggle('on', !i)); push(); };
     $('#pager').onclick = e => { const b = e.target.closest('button[data-p]'); if (b) { push(b.dataset.p); scrollTo({top: 0}); } };
   }
   const tok = CAT = {};
+  $$('#tpills button').forEach(b => b.classList.toggle('on', b.dataset.t === f.carroceria));
+  const LBL = {q: v => `“${v}”`, amin: v => `Desde ${v}`, amax: v => `Hasta ${v}`, pmin: v => `Desde ${money(v)}`, pmax: v => `Hasta ${money(v)}`, km: v => `Hasta ${num(v)} km`, modelo: v => `Modelo: ${v}`};
+  const actv = FKEYS.filter(k => f[k]);
+  $('#act').innerHTML = actv.map(k => `<button type="button" data-k="${k}" aria-label="Quitar filtro">${esc((LBL[k] || (x => x))(f[k]))} ✕</button>`).join('') + (actv.length > 1 ? '<button type="button" class="clear" data-k="*">Quitar todos</button>' : '');
+  $('#fOpen').textContent = actv.length ? `Filtros (${actv.length})` : 'Filtros';
+  if (!$('#res .card')) $('#res').innerHTML = skel(6);
   try {
     const {rows, total} = await API.list(f, sort, page);
     if (CAT !== tok) return;
-    $('#count').textContent = total === 1 ? '1 auto encontrado' : `${num(total)} autos encontrados`;
+    $('#count').textContent = total === 1 ? '1 auto' : `${num(total)} autos`;
+    $('#fSee') && ($('#fSee').textContent = `Ver ${num(total)} ${total === 1 ? 'auto' : 'autos'}`);
     $('#res').innerHTML = rows.map(card).join('') || `<div class="empty" style="grid-column:1/-1"><h3>No encontramos autos con esos filtros</h3><p class="muted">Prueba quitando alguno o ampliando el rango de precio.</p></div>`;
     const pages = Math.ceil(total / PAGE);
     $('#pager').innerHTML = pages > 1 ? `<button class="ghost sm" data-p="${page}" ${page ? '' : 'disabled'}>Anterior</button><span class="muted small">Página ${page + 1} de ${pages}</span><button class="ghost sm" data-p="${page + 2}" ${page + 1 < pages ? '' : 'disabled'}>Siguiente</button>` : '';
@@ -637,38 +727,54 @@ async function detail(id) {
   const cn = v.contacto_nombre || s.nombre;
   const wa = digits(v.contacto_whatsapp) || digits(s.whatsapp) || digits(N.whatsapp), tel = digits(v.contacto_telefono) || digits(v.contacto_whatsapp) || digits(s.telefono) || digits(s.whatsapp) || digits(N.telefono);
   const link = location.href;
-  const msg = encodeURIComponent(`Hola, me interesa el ${title(v)} ${v.version} ${v.anio} de ${money(v.precio)} que vi en ${N.nombre}: ${link}`);
+  const nom = `${title(v)}${v.version ? ' ' + v.version : ''} ${v.anio}`;
+  const msg = encodeURIComponent(`Hola, me interesa el ${nom} de ${money(v.precio)} que vi en ${N.nombre}: ${link}`);
+  const msgVisita = encodeURIComponent(`Hola, quiero agendar una visita para ver el ${nom} que vi en ${N.nombre}. ¿Qué días y horarios tienen? ${link}`);
+  const msgCred = encodeURIComponent(`Hola, me interesa el ${nom} de ${money(v.precio)} y quiero saber las opciones de financiamiento. ${link}`);
   const fotos = v.fotos?.length ? v.fotos : null;
   const slides = fotos ? fotos.map((f, i) => `<img src="${esc(API.photo(f))}" alt="${esc(title(v))}, foto ${i + 1}" ${i ? 'loading="lazy"' : ''}>`).join('') : `<div>${carSvg(colorOf(v), v.carroceria)}</div>`;
   const specs = [['Año', v.anio], ['Kilometraje', num(v.kilometraje) + ' km'], ['Transmisión', v.transmision], ['Combustible', v.combustible], ['Carrocería', v.carroceria], ['Color', v.color || '—'], ['Puertas', v.puertas || '—'], ['Ubicación', v.ubicacion || '—']];
   view(`<div class="wrap det">
-   <div class="gw"><div class="gal"><div class="slides" id="slides">${slides}</div>${fotos && fotos.length > 1 ? '<button class="nb prev" aria-label="Foto anterior">‹</button><button class="nb next" aria-label="Foto siguiente">›</button>' : ''}</div>
+   <div class="gw"><nav class="crumbs" aria-label="Ruta" style="margin-bottom:10px"><a href="#/">Inicio</a>›<a href="#/autos">Autos</a>›<a href="#/autos?marca=${encodeURIComponent(v.marca)}">${esc(v.marca)}</a>›<span>${esc(v.modelo)}</span></nav><div class="gal" id="gal"><div class="slides" id="slides">${slides}</div>${fotos && fotos.length > 1 ? '<button class="nb prev" aria-label="Foto anterior">‹</button><button class="nb next" aria-label="Foto siguiente">›</button>' : ''}${fotos ? `<span class="gcount" id="gcount">1 / ${fotos.length}</span><button type="button" class="gfull" id="gfull">Ver en grande</button><button type="button" class="gclose" id="gclose" aria-label="Cerrar">✕</button>` : ''}</div>
    ${fotos && fotos.length > 1 ? `<div class="thumbs" id="thumbs">${fotos.map((f, i) => `<button data-i="${i}" class="${i ? '' : 'on'}" aria-label="Ver foto ${i + 1}"><img src="${esc(API.photo(f))}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
    </div>
-   <aside class="side"><div><a href="#/autos" class="small muted">← Volver a los autos</a><h1 style="font-size:clamp(30px,4vw,42px);margin-top:10px">${esc(title(v))}</h1><div class="muted">${esc(v.version)}</div></div>
-   <div class="big">${money(v.precio)}</div>${v.estado === 'vendido' ? '<div class="st vendido" style="align-self:start;font-size:15px">Este auto ya se vendió</div>' : v.estado === 'pausado' ? '<div class="st pausado" style="align-self:start;font-size:15px">Anuncio pausado (solo tú lo ves)</div>' : ''}
+   <aside class="side"><div style="display:flex;gap:12px;align-items:flex-start;justify-content:space-between"><div><h1 style="font-size:clamp(30px,4vw,42px);margin:0">${esc(title(v))}</h1><div class="muted">${esc(v.version || '')}</div></div>${favBtn(v.id, 'inline')}</div>
+   <div class="big">${money(v.precio)}</div>
+   <div class="hl"><div><b>${esc(v.anio)}</b>Año</div><div><b>${num(v.kilometraje)}</b>km</div><div><b>${esc(v.transmision)}</b>Transmisión</div><div><b>${esc(v.combustible)}</b>Combustible</div></div>${v.estado === 'vendido' ? '<div class="st vendido" style="align-self:start;font-size:15px">Este auto ya se vendió</div>' : v.estado === 'pausado' ? '<div class="st pausado" style="align-self:start;font-size:15px">Anuncio pausado (solo tú lo ves)</div>' : ''}
    <div class="specs">${specs.map(([k, x]) => `<div><span>${k}</span><b>${esc(x)}</b></div>`).join('')}</div>
    <div class="seller"><div><span class="muted small">${s.tipo === 'lote' || s.tipo === 'agencia' ? 'Vende' : 'Vendedor particular'}</span><h3 style="margin:2px 0 0">${esc(cn || 'Vendedor')}</h3>${v.contacto_nombre && s.nombre && v.contacto_nombre !== s.nombre ? `<div class="muted small">${esc(s.nombre)}</div>` : ''}</div>
-    ${wa ? `<a class="btn wa" href="https://wa.me/52${wa}?text=${msg}" target="_blank" rel="noopener">Escribir por WhatsApp</a>` : ''}
+    ${wa ? `<a class="btn wa" href="https://wa.me/52${wa}?text=${msg}" target="_blank" rel="noopener">Escribir por WhatsApp</a><div class="cta2"><a class="btn ghost" href="https://wa.me/52${wa}?text=${msgVisita}" target="_blank" rel="noopener">Agendar visita</a><a class="btn ghost" href="https://wa.me/52${wa}?text=${msgCred}" target="_blank" rel="noopener">Financiamiento</a></div>` : ''}
     ${tel ? `<a class="btn dark" href="tel:+52${tel}">Llamar al ${esc(tel.replace(/(\d{2})(\d{4})(\d{4})/, '$1 $2 $3'))}</a>` : ''}
     ${!wa && !tel ? '<p class="muted small" style="margin:0">El vendedor aún no agregó teléfono.</p>' : ''}
-    <button class="ghost" id="share">Copiar enlace del anuncio</button></div>
+    <button class="ghost" id="share">Compartir este auto</button></div>
    <div class="respaldo"><b>Compra con el respaldo de ${esc(N.nombre)}</b><ul><li>Más de 20 años en el mercado</li><li>Opciones de financiamiento</li><li>Recibimos tu auto a cuenta</li></ul></div>
    <p class="muted small">Recomendación: revisa el auto en persona, verifica la factura y el REPUVE antes de pagar.</p></aside><div class="dw"><h2 style="margin-top:26px">Descripción</h2><p class="desc">${esc(v.descripcion || 'El vendedor no agregó descripción.')}</p></div></div>
-   <section class="band" style="padding-top:0"><div class="wrap"><div class="head"><h2>Autos similares</h2></div><div class="grid" id="sim"></div></div></section>`);
+   <section class="band" style="padding-top:0"><div class="wrap"><div class="head"><h2>Autos similares</h2></div><div class="grid" id="sim">${skel(4)}</div></div></section>
+   ${wa || tel ? `<div class="ctabar"><div class="p">${money(v.precio)}<span>${esc(title(v))} ${esc(v.anio)}</span></div>${tel ? `<a class="btn dark" href="tel:+52${tel}" aria-label="Llamar">Llamar</a>` : ''}${wa ? `<a class="btn wa" href="https://wa.me/52${wa}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>` : ''}`);
+  document.body.classList.toggle('has-ctabar', !!(wa || tel));
   const sl = $('#slides'), go = i => { const n = sl.children.length; i = (i + n) % n; sl.scrollTo({left: sl.clientWidth * i, behavior: 'smooth'}); };
   const cur = () => Math.round(sl.scrollLeft / sl.clientWidth);
   $('.prev') && ($('.prev').onclick = () => go(cur() - 1));
   $('.next') && ($('.next').onclick = () => go(cur() + 1));
   $('#thumbs') && ($('#thumbs').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
-  sl.onscroll = () => $$('#thumbs button').forEach((b, i) => b.classList.toggle('on', i === cur()));
+  sl.onscroll = () => { const c = cur(); $$('#thumbs button').forEach((b, i) => b.classList.toggle('on', i === c)); $('#gcount') && ($('#gcount').textContent = `${c + 1} / ${sl.children.length}`); };
+  const gal = $('#gal'), full = o => { const c = cur(); gal.classList.toggle('full', o); document.body.style.overflow = o ? 'hidden' : ''; requestAnimationFrame(() => sl.scrollTo({left: sl.clientWidth * c})); };
+  if (fotos) { $('#gfull').onclick = () => full(true); $('#gclose').onclick = () => full(false); sl.onclick = e => { if (e.target.tagName === 'IMG' && !gal.classList.contains('full')) full(true); }; gal.onkeydown = e => { if (e.key === 'Escape') full(false); }; }
   sl.tabIndex = 0; sl.onkeydown = e => { if (e.key === 'ArrowRight') go(cur() + 1); if (e.key === 'ArrowLeft') go(cur() - 1); };
-  $('#share').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Enlace copiado'); } catch { toast(link); } };
+  $('#share').onclick = async () => { if (navigator.share) { try { await navigator.share({title: `${nom} | ${N.nombre}`, url: link}); return; } catch (e) { if (e.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(link); toast('Enlace copiado'); } catch { toast(link); } };
   try {
     let {rows} = await API.list({carroceria: v.carroceria}, 'recientes', 0);
     rows = rows.filter(x => x.id !== v.id).slice(0, 4);
     $('#sim') && ($('#sim').innerHTML = rows.map(card).join('') || '<p class="muted">Pronto tendremos más opciones.</p>');
   } catch {}
+}
+
+async function favoritos() {
+  document.title = 'Mis favoritos | ' + N.nombre;
+  view(`<div class="wrap" style="padding-top:26px;padding-bottom:60px"><h1 style="font-size:clamp(30px,4vw,42px)">Mis favoritos</h1><p class="muted" style="margin-top:0">Se guardan en este dispositivo. Toca el corazón de cualquier auto para agregarlo.</p><div class="grid" id="favs">${FAV.size ? skel(Math.min(FAV.size, 8)) : ''}</div></div>`);
+  if (!FAV.size) return ($('#favs').innerHTML = '<div class="empty" style="grid-column:1/-1"><h3>Aún no tienes autos guardados</h3><p class="muted">Explora el catálogo y toca el corazón para guardar los que te gusten.</p><a class="btn" href="#/autos">Ver autos</a></div>');
+  const rows = (await Promise.all([...FAV].map(id => API.get(id).catch(() => null)))).filter(Boolean);
+  $('#favs') && ($('#favs').innerHTML = rows.map(card).join('') || '<div class="empty" style="grid-column:1/-1">Los autos que guardaste ya no están disponibles.</div>');
 }
 
 /* ----- páginas informativas ----- */
@@ -979,6 +1085,7 @@ async function route() {
   const [r, arg] = path.split('/');
   const params = new URLSearchParams(qs || '');
   if (r !== 'autos') CAT = null;
+  document.body.classList.remove('has-ctabar'); document.body.style.overflow = '';
   document.title = N.nombre + ' | Autos seminuevos en CDMX';
   $$('#nav a[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === r));
   $('#nav').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false');
@@ -989,6 +1096,7 @@ async function route() {
     else if (r === 'auto') await detail(arg);
     else if (r === 'vender') vender();
     else if (r === 'contacto') contacto();
+    else if (r === 'favoritos') await favoritos();
     else if (['entrar', 'registro', 'recuperar', 'nueva-clave'].includes(r)) authPage(r);
     else if (['panel', 'perfil', 'todos', 'vendedores', 'ofertas'].includes(r)) await panel(r);
     else if (r === 'publicar') await editor();
@@ -1052,6 +1160,8 @@ $('#chatF').onsubmit = e => { e.preventDefault(); const t = $('#chatIn').value; 
 $('#chatIn').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#chatF').requestSubmit(); } };
 $('#chatLog').onclick = e => { if (e.target.closest('.ccar') && innerWidth < 700) chatOpen(false); };
 
+ $('#hs').onsubmit = e => { e.preventDefault(); const q = e.target.q.value.trim(); e.target.q.value = ''; e.target.q.blur(); location.hash = '#/autos' + (q ? '?q=' + encodeURIComponent(q) : ''); };
+favCount();
 $('#menuBtn').onclick = () => { const o = $('#nav').classList.toggle('open'); $('#menuBtn').setAttribute('aria-expanded', o); };
 $('#fSocial').innerHTML = [N.facebook && `<a href="${esc(N.facebook)}" target="_blank" rel="noopener">Facebook</a>`, N.instagram && `<a href="${esc(N.instagram)}" target="_blank" rel="noopener">Instagram</a>`].filter(Boolean).join('');
 $('#fAddr').textContent = N.direccion;
